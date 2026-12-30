@@ -779,6 +779,7 @@
           <div class="adm-main">
             <div class="tabs" role="tablist">
               <button class="tab active" data-tab="users"><i class="fa-solid fa-users"></i> Users</button>
+              <button class="tab" data-tab="employees"><i class="fa-solid fa-id-card"></i> Employees</button>
               <button class="tab" data-tab="access"><i class="fa-solid fa-user-shield"></i> Access</button>
               <button class="tab" data-tab="roles"><i class="fa-solid fa-shield-halved"></i> Roles</button>
               <button class="tab" data-tab="systems"><i class="fa-solid fa-table-cells-large"></i> Systems</button>
@@ -799,6 +800,18 @@
               </div>
               <div class="table-wrap"><table id="usersTable"></table></div>
               <div class="table-foot"><span id="userCount"></span><div class="pager" id="userPager"></div></div>
+            </section>
+
+            <section class="panel hidden" data-pane="employees">
+              <div class="panel-head">
+                <div><h3>Employees</h3><p>Attendance employees, their login and punch locations.</p></div>
+                <button class="btn btn-ghost" id="locAllBtn"><i class="fa-solid fa-location-dot"></i> Set location for all</button>
+                <button class="btn btn-primary" id="addEmpBtn"><i class="fa-solid fa-plus"></i> Add employee</button>
+              </div>
+              <div class="toolbar">
+                <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="empSearch" placeholder="Search by ID, name, email or department..."></div>
+              </div>
+              <div class="table-wrap"><table id="empTable"></table></div>
             </section>
 
             <section class="panel hidden" data-pane="access">
@@ -1472,10 +1485,100 @@ function adminRun(fn) {
   });
 }
 
+/* ── Attendance employees ── */
+function renderEmployees() {
+  if (!S.emps) return;
+  var q = val('empSearch').toLowerCase();
+  var h = '<tr><th>Employee ID</th><th>Name</th><th>Department</th><th>Role</th><th>Punch locations</th><th>Login</th><th style="text-align:right">Actions</th></tr>';
+  var rows = S.emps.filter(function (e) { return [e.employeeId, e.name, e.email, e.department].join(' ').toLowerCase().indexOf(q) > -1; });
+  if (!rows.length) h += '<tr><td colspan="7">No employees found.</td></tr>';
+  rows.forEach(function (e) {
+    h += '<tr><td><b>' + esc(e.employeeId) + '</b></td><td>' + esc(e.name) + '<br><small class="muted">' + esc(e.email) + '</small></td>' +
+      '<td>' + esc(e.department || '—') + '</td><td>' + esc(e.role) + '</td>' +
+      '<td>' + (e.locations.length ? esc(e.locations.map(function (l) { return l.name; }).join(', ')) : '<span class="muted">None</span>') + '</td>' +
+      '<td>' + (e.status ? pill(title(e.status), e.status === 'ACTIVE' ? 'on' : 'off') : pill('No login', 'warn')) + '</td>' +
+      '<td><div class="actions"><button class="icon-btn sm" data-emp="' + esc(e.employeeId) + '" title="Edit employee" aria-label="Edit employee"><i class="fa-solid fa-pen"></i></button></div></td></tr>';
+  });
+  $('empTable').innerHTML = h;
+}
+function loadEmployees() {
+  $('empTable').innerHTML = '<tr><td>Loading employees...</td></tr>';
+  call('emp_list', S.token).then(function (res) { S.emps = res.employees; renderEmployees(); }).catch(fail);
+}
+function empLocRow(l) {
+  l = l || {};
+  var d = document.createElement('div');
+  d.className = 'emp-loc';
+  d.style.cssText = 'display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;margin-bottom:6px';
+  d.innerHTML = '<input data-k="name" placeholder="Location name" value="' + esc(l.name) + '">' +
+    '<input data-k="lat" placeholder="Latitude" value="' + esc(l.lat) + '">' +
+    '<input data-k="lon" placeholder="Longitude" value="' + esc(l.lon) + '">' +
+    '<button type="button" class="icon-btn sm" title="Remove location" aria-label="Remove location"><i class="fa-solid fa-trash"></i></button>';
+  d.querySelector('button').addEventListener('click', function () { d.remove(); });
+  $('empLocs').appendChild(d);
+}
+function empForm(e) {
+  var isNew = !e;
+  e = e || { role: 'Employee', status: 'ACTIVE', locations: [] };
+  openModal(isNew ? 'Add employee' : 'Edit employee ' + e.employeeId,
+    '<div class="grid2">' + field('eId', 'Employee ID', e.employeeId, 'text', isNew ? 'autocomplete="off"' : 'readonly') + field('eName', 'Name', e.name) + '</div>' +
+    '<div class="grid2">' + field('eEmail', 'Email (optional)', e.email, 'email') + field('eDept', 'Department', e.department) + '</div>' +
+    '<div class="grid2">' + selectField('eRole', 'Attendance role', e.role, ['Employee', 'Admin']) +
+    selectField('eStatus', 'Login status (all systems)', e.status || 'ACTIVE', ['ACTIVE', 'INACTIVE', 'SUSPENDED']) + '</div>' +
+    '<div class="grid2">' + field('eSalary', 'Salary', e.salary) + field('eJoin', 'Joining date (yyyy-mm-dd)', e.joiningDate) + '</div>' +
+    field('eResign', 'Resignation date (yyyy-mm-dd)', e.resignationDate) +
+    field('ePass', e.status ? 'New password (leave empty to keep)' : 'Password', '', 'text', 'autocomplete="off"', 'At least 8 characters, with letters and numbers.') +
+    '<div class="field"><label>Punch locations</label><div id="empLocs"></div><button type="button" class="btn btn-ghost btn-sm" id="addLocBtn"><i class="fa-solid fa-plus"></i> Add location</button></div>',
+    function () {
+      var locs = Array.prototype.map.call(document.querySelectorAll('#empLocs .emp-loc'), function (r) {
+        var o = {};
+        r.querySelectorAll('input').forEach(function (i) { o[i.getAttribute('data-k')] = i.value.trim(); });
+        return o;
+      });
+      return adminRun('emp_save', {
+        isNew: isNew, employeeId: val('eId'), name: val('eName'), email: val('eEmail'), department: val('eDept'),
+        role: val('eRole'), salary: val('eSalary'), joiningDate: val('eJoin'), resignationDate: val('eResign'),
+        status: val('eStatus'), password: val('ePass'), locations: locs
+      }).then(function (res) { S.emps = res.employees; renderEmployees(); toast('Employee saved.'); });
+    }, isNew ? 'Add employee' : 'Save changes');
+  if (e.locations.length) e.locations.forEach(empLocRow); else empLocRow();
+  $('addLocBtn').addEventListener('click', function () { empLocRow(); });
+}
+$('addEmpBtn').addEventListener('click', function () { empForm(null); });
+$('locAllBtn').addEventListener('click', function () {
+  openModal('Set punch location for all employees',
+    '<p class="help">This replaces the punch locations of every employee with this one. Punch-in is In Range within 300 metres of it.</p>' +
+    field('aName', 'Location name', 'Office') +
+    '<div class="grid2">' + field('aLat', 'Latitude', '') + field('aLon', 'Longitude', '') + '</div>' +
+    '<button type="button" class="btn btn-ghost btn-sm" id="hereBtn"><i class="fa-solid fa-location-crosshairs"></i> Use my current location</button>' +
+    '<p class="help" id="hereNote">A computer\'s location can be far off. Check it on Google Maps before saving.</p>',
+    function () {
+      return call('emp_setLocationForAll', S.token, { name: val('aName'), lat: val('aLat'), lon: val('aLon') })
+        .then(function (res) { S.emps = res.employees; renderEmployees(); toast('Location set for ' + res.count + ' employees.'); });
+    }, 'Set for all');
+  $('hereBtn').addEventListener('click', function () {
+    var note = $('hereNote');
+    var no = function () { note.textContent = 'The browser did not give a location. Copy the coordinates from Google Maps instead.'; };
+    if (!navigator.geolocation) return no();
+    note.textContent = 'Finding your location...';
+    navigator.geolocation.getCurrentPosition(function (p) {
+      $('aLat').value = p.coords.latitude.toFixed(6);
+      $('aLon').value = p.coords.longitude.toFixed(6);
+      note.textContent = 'Accurate to about ' + Math.round(p.coords.accuracy) + ' metres.';
+    }, no, { enableHighAccuracy: true, timeout: 15000 });
+  });
+});
+$('empSearch').addEventListener('input', renderEmployees);
+$('empTable').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button[data-emp]'); if (!b) return;
+  empForm(S.emps.filter(function (x) { return x.employeeId === b.getAttribute('data-emp'); })[0]);
+});
+
 function showTab(name) {
   document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('active', x.dataset.tab === name); });
   document.querySelectorAll('[data-pane]').forEach(function (p) { p.classList.toggle('hidden', p.dataset.pane !== name); });
   $('admGrid').classList.toggle('full', name !== 'users');
+  if (name === 'employees') loadEmployees();
 }
 document.querySelectorAll('.tab').forEach(function (t) {
   t.addEventListener('click', function () { showTab(t.dataset.tab); });
@@ -1537,8 +1640,8 @@ function renderUsers() {
   if (f.page < 1) f.page = 1;
   var start = (f.page - 1) * PAGE_SIZE, view = rows.slice(start, start + PAGE_SIZE);
 
-  var h = '<tr><th>#</th><th>User</th><th>Username</th><th>Role</th><th>Department</th><th>Status</th><th>Last login</th><th style="text-align:right">Actions</th></tr>';
-  if (!view.length) h += '<tr><td colspan="8">No users match. Clear the filters or add a user.</td></tr>';
+  var h = '<tr><th>#</th><th>User</th><th>Username</th><th>Password</th><th>Role</th><th>Department</th><th>Status</th><th>Last login</th><th style="text-align:right">Actions</th></tr>';
+  if (!view.length) h += '<tr><td colspan="9">No users match. Clear the filters or add a user.</td></tr>';
   view.forEach(function (u, k) {
     var st = String(u.STATUS || '').toUpperCase(), id = esc(u.USER_ID);
     var rs = userRoles(u.USER_ID);
@@ -1548,6 +1651,8 @@ function renderUsers() {
     h += '<tr><td class="muted">' + (start + k + 1) + '</td>' +
       '<td><div class="cell-main"><span class="avatar sm">' + esc(initials(u.FULL_NAME)) + '</span><div><b>' + esc(u.FULL_NAME) + '</b><small>' + esc(u.EMAIL || u.DESIGNATION || '—') + '</small></div></div></td>' +
       '<td><div class="cell-main"><div><b>' + esc(u.USERNAME) + '</b><small>' + id + '</small></div></div></td>' +
+      '<td style="white-space:nowrap"><span data-pw="' + esc(u.PASSWORD) + '">••••••</span> ' +
+      '<button class="icon-btn sm" title="Show or hide password" aria-label="Show or hide password" onclick="var s=this.previousElementSibling;s.textContent=s.textContent===\'••••••\'?s.getAttribute(\'data-pw\'):\'••••••\'"><i class="fa-solid fa-eye"></i></button></td>' +
       '<td>' + role + '</td>' +
       '<td>' + esc(u.DEPARTMENT || '—') + '</td>' +
       '<td>' + pill(title(st), st === 'ACTIVE' ? 'on' : 'off') + (isLocked(u) ? ' ' + pill('Locked', 'warn') : '') + '</td>' +

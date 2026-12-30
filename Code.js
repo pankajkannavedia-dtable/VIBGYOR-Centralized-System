@@ -362,12 +362,14 @@ function openSystem(token, systemId) {
 }
 
 /* ───────────────────────── CHILD SYSTEMS (server to server) ─────────────────────────
-   POST { action:'sso_verify', sso, systemId }  →  { ok:true, user:{…} } or { ok:false, error } */
+   POST { action:'sso_verify', sso, systemId }  →  { ok:true, user:{…} } or { ok:false, error }
+   POST { action:'login', identifier, password, systemId }  →  same answer, for a system's own login screen */
 function doPost(e) {
   let out;
   try {
     const b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (b.action === 'sso_verify') out = ssoVerify_(b);
+    else if (b.action === 'login') out = systemLogin_(b);
     else if (b.action === 'ping') out = { ok: true, version: 'simple' };
     else out = { ok: false, error: 'Unknown action.' };
   } catch (err) {
@@ -379,6 +381,16 @@ function doPost(e) {
 function ssoVerify_(b) {
   let u;
   try { u = requireSession_(b.sso); } catch (e) { return { ok: false, error: 'Please open this system again from the Control Center.' }; }
+  const c = ctx_(u, b.systemId);
+  if (!c.allowed) return { ok: false, error: c.error };
+  return { ok: true, user: c };
+}
+
+/** Checks ID + password for a child system's login screen. No session token is given to the child. */
+function systemLogin_(b) {
+  const u = findUserByLogin_(b.identifier);
+  if (!u || !s_(u.PASSWORD) || s_(u.PASSWORD) !== s_(b.password)) return { ok: false, error: 'Invalid username or password.' };
+  if (up_(u.STATUS) !== 'ACTIVE') return { ok: false, error: 'Your account is ' + (lc_(u.STATUS) || 'not active') + '. Contact the admin.' };
   const c = ctx_(u, b.systemId);
   if (!c.allowed) return { ok: false, error: c.error };
   return { ok: true, user: c };
@@ -399,7 +411,8 @@ function admWrite_(token, fn) {
 function adminData_(me) {
   return {
     me: publicUser_(me),
-    users:      plain_(read_('USERS').filter(r => s_(r.USER_ID))),
+    /* Super Admin only (see admGuard_): passwords are included so they can be looked up */
+    users:      read_('USERS').filter(r => s_(r.USER_ID)).map(r => Object.assign(plain_([r])[0], { PASSWORD: s_(r.PASSWORD) })),
     systems:    plain_(read_('SYSTEMS').filter(r => s_(r.SYSTEM_ID))),
     systemKeys: {},
     roles:      plain_(read_('ROLES').filter(r => s_(r.ROLE_ID))),
@@ -656,6 +669,45 @@ function setupConnectedSystems_RUN_ONCE() {
   });
   invalidate_();
 }
+
+/* ───────────────────────── HRMS + ATTENDANCE (run once from the editor) ─────────────────────────
+   Adds the two systems and their roles. Gives NO access: the Super Admin does that per user.
+   Safe to run again: it only adds what is missing. */
+const HR_SYSTEMS = [
+  { SYSTEM_ID: 'HRMS', SYSTEM_NAME: 'HRMS', ICON: '👥', COLOR: '#0B4F6E', CATEGORY: 'HR', SORT_ORDER: 6,
+    DESCRIPTION: 'Recruitment and onboarding', OPEN_MODE: 'IFRAME', ROLES: ['ADMIN', 'HR'],
+    WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbwtiQWeHTXqhoUunq1O5433cQR8Jb8JtdYhIWahTLyYbr3hFyVsr7ZJrECeVvEV5z-cBA/exec' },
+  /* NEW_TAB: punch-in needs the browser location, which the Control Center frame does not allow */
+  { SYSTEM_ID: 'ATTENDANCE', SYSTEM_NAME: 'Attendance', ICON: '🕒', COLOR: '#4B3FA8', CATEGORY: 'HR', SORT_ORDER: 7,
+    DESCRIPTION: 'Punch in / out, leave and overtime', OPEN_MODE: 'NEW_TAB', ROLES: ['ADMIN', 'EMPLOYEE'],
+    WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbyg-XYE9gx2wfKh099e54DHhB5c-6AVXO3xjSnaKp79Ie011EZXE3QLKEP8aDsdtqr4/exec' }
+];
+
+function setupHrSystems_RUN_ONCE() {
+  withLock_(() => {
+    invalidate_();
+    HR_SYSTEMS.forEach(sys => {
+      if (!read_('SYSTEMS').some(x => up_(x.SYSTEM_ID) === sys.SYSTEM_ID)) {
+        const rec = Object.assign({ STATUS: 'ACTIVE', CREATED_ON: new Date() }, sys);
+        delete rec.ROLES;
+        write_('SYSTEMS', rec, null);
+        Logger.log('Added system ' + sys.SYSTEM_ID);
+      }
+      sys.ROLES.forEach(code => {
+        const roleId = sys.SYSTEM_ID + '_' + code;
+        if (read_('ROLES').some(r => s_(r.ROLE_ID) === roleId)) return;
+        write_('ROLES', { ROLE_ID: roleId, SYSTEM_ID: sys.SYSTEM_ID, ROLE_CODE: code,
+          ROLE_NAME: code === 'HR' ? 'HR' : code.charAt(0) + code.slice(1).toLowerCase(),
+          IS_SYSTEM_ADMIN: code === 'ADMIN', STATUS: 'ACTIVE', REMARKS: '' }, null);
+        Logger.log('Added role ' + roleId);
+      });
+    });
+  });
+  invalidate_();
+}
+
+/* Attendance spreadsheet: holds the Employees and Employee_Locations tabs that Employees.js edits. */
+const ATTENDANCE_SS_ID = '14GFtmzWca9fXlK2yBdh_HS2osstsDGhJpyNVpJWOOX0';
 
 function testLogin() {
   const r = login('Radha', 'Radha@123');
