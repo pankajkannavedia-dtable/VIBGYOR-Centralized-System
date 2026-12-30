@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Manrope:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+  :root{
+    --ink:#161A2E; --ink-2:#4B5170; --ink-3:#8C92AC;
+    --line:#E4E7F0; --line-2:#EFF1F6; --paper:#F4F5F9; --white:#FFFFFF;
+    --primary:#4B3FA8; --primary-dark:#3A2F8C; --primary-soft:#EEECFA;
+    --danger:#C8323A; --danger-soft:#FDECEE; --ok:#1E8A4C; --ok-soft:#E3F4EA; --warn:#A86200; --warn-soft:#FFF2D9;
+    --v:#7B3FA8; --i:#4B3FA8; --b:#1F7AE0; --g:#1E9A57; --y:#F2B705; --o:#F07A1A; --r:#D63A3A;
+    --head:'Bricolage Grotesque','Segoe UI',sans-serif;
+    --body:'Manrope','Segoe UI',Arial,sans-serif;
+    --r-lg:16px; --r-md:12px; --r-sm:8px;
+    --sh-sm:0 1px 2px rgba(22,26,46,.06);
+    --sh-md:0 10px 28px rgba(22,26,46,.10);
+    --sh-lg:0 24px 64px rgba(22,26,46,.24);
+
+    /* login page */
+    --lp-navy:#0B2A5B; --lp-text:#33415E; --lp-muted:#6A7893; --lp-line:#D9E1EE;
+    --lp-blue:#1E5BD8; --lp-teal:#11A8A0;
+    --lp-font:'Poppins','Segoe UI',Arial,sans-serif;
+    --lp-script:'Caveat','Segoe Script',cursive;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--body);color:var(--ink);background:var(--paper);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  :focus-visible{outline:3px solid rgba(75,63,168,.35);outline-offset:2px}
+  .hidden{display:none !important}
+  .grow{flex:1}
+  .muted{color:var(--ink-3);font-size:13px}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+
+  /* ═══════════════ LOGIN PAGE ═══════════════ */
+  .lp{position:relative;height:100vh;min-height:620px;overflow:hidden;font-family:var(--lp-font);color:var(--lp-text);background:#EAF3FF}
+  .lp-bg{position:absolute;inset:0;background:linear-gradient(180deg,#D6E7F9,#F3F8FE)}
+  .lp-bg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .lp-photo{position:absolute;inset:0;background-image:var(--login-bg,none);background-size:cover;background-position:center}
+  .lp-bg.has-photo svg{display:none}
+  .lp-bg::after{content:'';position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.94) 30%,rgba(247,251,255,.6) 42%,rgba(240,247,255,0) 56%)}
+  .lp-powered{position:absolute;top:14px;right:24px;z-index:3;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:#22314F}
+  .lp-powered img{height:18px;display:block}
+  .mini-bars{display:inline-flex;gap:2px;align-items:flex-end}
+  .mini-bars i{width:3px;height:14px;border-radius:1px}
+
+  .bars i:nth-child(1){background:#7B3FA8} .bars i:nth-child(2){background:#3F3FA8}
+  .bars i:nth-child(3){background:#1F7AE0} .bars i:nth-child(4){background:#1E9A57}
+  .bars i:nth-child(5){background:#F2B705} .bars i:nth-child(6){background:#F07A1A}
+  .bars i:nth-child(7){background:#D63A3A}
+
+  .lp-inner{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:minmax(0,1fr) 425px;column-gap:40px;align-items:center;padding:22px 10vw 0 4.2vw}
+
+  /* left column */
+  .lp-left{align-self:stretch;display:flex;flex-direction:column;gap:16px;max-width:520px;padding-bottom:120px}
+  .lp-logo{display:flex;align-items:center;gap:12px;min-height:56px}
+  .lp-logo img{max-height:64px;max-width:280px;display:block}
+  .logo-bars{display:inline-flex;gap:3px;align-items:stretch;height:44px}
+  .logo-bars i{width:8px;border-radius:2px}
+  .logo-text b{display:block;font-size:36px;font-weight:800;letter-spacing:.02em;line-height:1;color:#1D2A6B}
+  .logo-text small{display:block;font-size:15px;font-weight:600;color:#1D2A6B;margin-top:4px}
+  .lp-kicker{display:flex;align-items:center;gap:12px;font-size:11px;font-weight:600;letter-spacing:.24em;color:#3A4A6B;margin-top:14px}
+  .lp-kicker span{flex:0 0 46px;height:1px;background:#8FA2C4}
+  .lp-title{font-size:clamp(28px,2.75vw,38px);font-weight:800;line-height:1.15;color:var(--lp-navy);letter-spacing:-.01em}
+  .lp-title em{font-style:normal;background:linear-gradient(90deg,#1E63D6,#14A7C8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lp-text{font-size:14.5px;max-width:44ch;color:var(--lp-text)}
+  .lp-feats{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 22px;max-width:440px;margin-top:6px}
+  .lp-feats li{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:600;line-height:1.35;color:#22314F}
+  .fi{width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;color:var(--fc);
+    background:#EEF4FF;background:color-mix(in srgb,var(--fc) 13%,#fff);border:1px solid color-mix(in srgb,var(--fc) 22%,#fff)}
+  .lp-welcome{margin-top:auto}
+  .lp-welcome .script{display:block;font-family:var(--lp-script);font-size:36px;font-weight:700;color:#1E63D6;line-height:1;transform:rotate(-4deg);transform-origin:left;margin-bottom:4px}
+  .lp-welcome b{display:block;font-size:26px;font-weight:800;color:var(--lp-navy);line-height:1.2}
+  .lp-welcome small{font-size:13px;color:var(--lp-text)}
+
+  /* handwriting over the desk */
+  .lp-mid{position:absolute;left:43.5%;top:19%;z-index:2;pointer-events:none}
+  .lp-mid span{display:inline-block;font-family:var(--lp-script);font-weight:700;font-size:40px;line-height:1;color:#12306B;transform:rotate(-12deg);text-align:center}
+
+  /* card */
+  .lp-card{position:relative;background:#fff;border-radius:22px;padding:24px 28px 22px;box-shadow:0 30px 70px rgba(20,50,100,.18),0 2px 6px rgba(20,50,100,.06)}
+  .lp-badge{position:absolute;top:16px;right:16px;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:#EEF5FF;color:#2B5BD7;font-size:11px;font-weight:600}
+  .lp-card h2{font-size:25px;font-weight:700;color:var(--lp-navy);margin-top:26px;line-height:1.2}
+  .lp-sub{font-size:14px;color:var(--lp-muted);margin:4px 0 18px}
+  .lp-input{position:relative;margin-bottom:13px}
+  .lp-input > i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#5B6B85;font-size:14px;pointer-events:none}
+  .lp-input input{width:100%;height:46px;padding:0 46px 0 44px;border:1.5px solid var(--lp-line);border-radius:10px;background:#fff;font-size:14px;color:var(--lp-navy);transition:border-color .15s,box-shadow .15s}
+  .lp-input input::placeholder{color:#8B97AD}
+  .lp-input input:focus{outline:none;border-color:#2F7FD9;box-shadow:0 0 0 4px rgba(47,127,217,.14)}
+  .lp-input button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:8px;background:none;color:#5B6B85}
+  .lp-input button:hover{background:#F1F5FB}
+  .lp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;margin:2px 0 16px}
+  .lp-check{display:flex;align-items:center;gap:8px;font-weight:500;color:#22314F;cursor:pointer}
+  .lp-check input{width:17px;height:17px;accent-color:#0F9BB0}
+  .lp-link{border:0;background:none;color:var(--lp-blue);font-weight:600;font-size:13px;padding:0}
+  .lp-link:hover{text-decoration:underline}
+  .lp-btn{width:100%;height:48px;border:0;border-radius:10px;color:#fff;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;
+    background:linear-gradient(90deg,#11A8A0 0%,#2F7FD9 55%,#4F46C8 100%);box-shadow:0 10px 24px rgba(47,127,217,.28);transition:filter .15s,transform .05s}
+  .lp-btn:hover{filter:brightness(1.06)}
+  .lp-btn:active{transform:translateY(1px)}
+  .lp-btn[disabled]{opacity:.7;cursor:wait}
+  .lp-btn-ghost{width:100%;height:44px;margin-top:10px;border:1.5px solid var(--lp-line);border-radius:10px;background:#fff;color:var(--lp-navy);font-weight:600}
+  .lp-btn-ghost:hover{background:#F5F8FD}
+  .lp-or{display:flex;align-items:center;gap:12px;font-size:12px;color:#7A879C;margin:18px 0 12px}
+  .lp-or::before,.lp-or::after{content:'';flex:1;height:1px;background:#E3E8F1}
+  .lp-social{display:flex;justify-content:center;gap:16px}
+  .lp-social button{width:48px;height:48px;border-radius:12px;border:1px solid #E1E7F0;background:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(20,50,100,.06);transition:border-color .15s,transform .15s}
+  .lp-social button:hover{border-color:#B9C7DD;transform:translateY(-1px)}
+  .lp-social svg{width:22px;height:22px}
+  .lp-help{margin-top:18px;display:flex;align-items:center;gap:12px;background:#EEF6FF;border-radius:12px;padding:11px 14px}
+  .lp-help .hi{width:34px;height:34px;border-radius:50%;background:#D9F1F2;color:#0F9BB0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .lp-help b{display:block;font-size:13px;color:var(--lp-navy)}
+  .lp-help a{font-size:12.5px;color:var(--lp-blue);text-decoration:none;word-break:break-all}
+  .lp-help a:hover{text-decoration:underline}
+  .lp .err{margin-top:12px}
+
+  /* waves */
+  .lp-waves{position:absolute;left:0;right:0;bottom:0;height:150px;z-index:1;pointer-events:none}
+  .lp-waves svg{width:100%;height:100%;display:block}
+  .lp-tagline{position:absolute;right:38px;bottom:16px;z-index:3;font-family:var(--lp-script);font-weight:700;font-size:22px;line-height:1.05;color:#fff;transform:rotate(-6deg);text-align:right}
+
+  /* ═══════════════ SHARED FORM / BUTTONS (portal + admin) ═══════════════ */
+  .field{margin-bottom:16px}
+  .field label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+  .field input,.field select,.field textarea{width:100%;height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background-color:#fff;transition:border-color .15s,box-shadow .15s}
+  .field textarea{height:auto;min-height:88px;padding:10px 14px}
+  .field input[type=color]{padding:4px 6px;cursor:pointer}
+  .field input[readonly]{background-color:var(--paper);color:var(--ink-2)}
+  .field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus,.toolbar select:focus,td input:focus,td select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(75,63,168,.12)}
+  .field .help{font-size:12px;color:var(--ink-3);margin-top:5px}
+  .check{display:flex;align-items:flex-start;gap:10px;font-weight:600;font-size:14px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;margin-bottom:4px}
+  .check:hover{border-color:var(--ink-3)}
+  .check input{width:18px;height:18px;margin-top:1px;accent-color:var(--primary);flex-shrink:0}
+  select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:36px !important;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238C92AC' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center}
+
+  .btn{border:1.5px solid transparent;border-radius:10px;height:40px;padding:0 16px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;justify-content:center;white-space:nowrap;transition:background .15s,border-color .15s,box-shadow .15s,transform .05s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:0 1px 2px rgba(75,63,168,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+  .btn-primary:hover{background:var(--primary-dark)}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--ink-3);background:var(--paper)}
+  .btn-danger{background:#fff;color:var(--danger);border-color:#F2CDD0}
+  .btn-danger:hover{background:var(--danger-soft);border-color:var(--danger)}
+  .btn-sm{height:32px;padding:0 12px;font-size:13px;border-radius:8px}
+  .btn[disabled]{opacity:.6;cursor:wait}
+  .icon-btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-2);flex-shrink:0;transition:background .15s,border-color .15s,color .15s}
+  .icon-btn:hover{color:var(--ink);border-color:var(--ink-3);background:var(--paper)}
+  .icon-btn.sm{width:32px;height:32px;border-radius:8px;font-size:13px}
+  .icon-btn.danger{color:var(--danger);border-color:#F2CDD0}
+  .icon-btn.danger:hover{background:var(--danger-soft);border-color:var(--danger)}
+  .err{padding:10px 12px;border-radius:10px;background:var(--danger-soft);color:var(--danger);font-size:13.5px;font-weight:500}
+  .err:empty{display:none}
+
+    /* ═══════════════ PORTAL ═══════════════ */
+  #portalView{height:100%;display:flex;flex-direction:column;font-family:var(--lp-font);background:#F2F7FB;color:#0B2A4A}
+  #portalView .btn,#portalView input,#portalView select{font-family:var(--lp-font)}
+  .topbar{height:64px;flex-shrink:0;display:flex;align-items:center;gap:14px;padding:0 22px;position:relative;z-index:45;color:#fff;
+    background:linear-gradient(90deg,#0A3553 0%,#0B4F6E 55%,#0E6A86 100%)}
+  .logo{display:flex;align-items:center;gap:10px;min-width:206px}
+  .logo-mark{width:36px;height:36px;border-radius:10px;flex-shrink:0;position:relative;
+    background:conic-gradient(from 210deg,#7B3FA8,#3F3FA8,#1F7AE0,#1E9A57,#F2B705,#F07A1A,#D63A3A,#7B3FA8)}
+  .logo-mark::after{content:'';position:absolute;inset:8px;border-radius:5px;background:#fff}
+  .logo b{display:block;font-size:17px;font-weight:700;line-height:1.1}
+  .logo small{display:block;font-size:11.5px;color:#B8D3E4;font-weight:500}
+  .top-search{position:relative;flex:0 1 430px}
+  .top-search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#9EC1D6;font-size:13px;pointer-events:none}
+  .top-search input{width:100%;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.12);color:#fff;padding:0 14px 0 38px;font-size:13px}
+  .top-search input::placeholder{color:#A9C7DA}
+  .top-search input:focus{outline:none;background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4)}
+  .top-icon{position:relative;width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
+  .top-icon:hover{background:rgba(255,255,255,.12)}
+  .top-icon .dot{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#F43F5E;border:2px solid #0C5A78}
+  .user-menu{position:relative}
+  .user-chip{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:#fff;padding:4px 10px 4px 4px;border-radius:12px;text-align:left}
+  .user-chip:hover{background:rgba(255,255,255,.1)}
+  .avatar{width:36px;height:36px;border-radius:50%;background:#E4E1FB;color:#4B3FC8;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .avatar.sm{width:34px;height:34px;font-size:12px}
+  .who{line-height:1.25}
+  .who b{display:block;font-size:13.5px;font-weight:600}
+  .who small{display:block;font-size:11.5px;color:#B8D3E4}
+  .menu{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;background:#fff;border:1px solid #E3ECF4;border-radius:12px;box-shadow:0 18px 40px rgba(11,42,74,.16);padding:6px;z-index:70;color:#0B2A4A;font-family:var(--lp-font)}
+  .menu button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:500;text-align:left;color:#0B2A4A}
+  .menu button i{width:16px;text-align:center;color:#4A6078}
+  .menu button:hover{background:#F2F7FB}
+  .menu button.danger,.menu button.danger i{color:var(--danger)}
+  .menu hr{border:0;border-top:1px solid #EEF3F8;margin:4px 0}
+  #menuBtn{display:inline-flex;color:#fff;border-color:rgba(255,255,255,.25);background:transparent}
+  #menuBtn:hover{background:rgba(255,255,255,.12)}
+  body.cc-focus.in-frame .topbar,
+  body.cc-focus.in-frame .sidebar,
+  body.cc-focus.in-frame .scrim{display:none !important}
+  body.cc-focus.in-frame #focusBtn{background:#4B3FC8;border-color:#4B3FC8;color:#fff}
+  .logo-img{width:38px;height:38px;border-radius:10px;background:#fff;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+  .logo-img img{width:34px;height:34px;object-fit:contain}
+  /* sidebar mini / hover rules are in the SIDEBAR block above RESPONSIVE */
+
+  .shell{flex:1;display:flex;min-height:0;position:relative}
+  .sidebar{width:250px;flex-shrink:0;display:flex;flex-direction:column;position:relative;overflow:hidden;
+    background:linear-gradient(180deg,#F8FBFE 0%,#EEF6FC 100%);border-right:1px solid #E3ECF4}
+  .side-nav{flex:1;overflow-y:auto;padding:14px 12px;position:relative;z-index:1}
+  .nav-group{font-size:11px;font-weight:700;letter-spacing:.06em;color:#0B2A4A;padding:16px 12px 6px;text-transform:uppercase}
+  .nav-item{position:relative;width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;background:none;border-radius:10px;text-align:left;font-weight:600;font-size:13px;color:#0B2A4A;margin-bottom:2px}
+  .nav-item .ic{width:22px;text-align:center;font-size:15px;color:#0E6A86;flex-shrink:0}
+  .nav-item .lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-item .chev{font-size:10px;color:#7A90A8}
+  .nav-item:hover{background:#E6F1FA}
+  .nav-item.active{background:#DCEEFB}
+  .nav-item.active::before{content:'';position:absolute;left:-12px;top:6px;bottom:6px;width:4px;border-radius:0 4px 4px 0;background:#0E6A86}
+  .nav-sep{height:1px;background:#E3ECF4;margin:10px 6px}
+  .side-foot{position:relative;height:180px;flex-shrink:0;pointer-events:none}
+  .side-foot svg{position:absolute;inset:0;width:100%;height:100%}
+  .side-foot p{position:absolute;left:18px;bottom:30px;font-family:var(--lp-script);font-weight:700;font-size:18px;line-height:1.05;color:#0B2A4A;transform:rotate(-6deg);transform-origin:left;max-width:215px}
+  .scrim{display:none}
+
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+  .home,.admin{flex:1;padding:22px 24px;overflow-y:auto}
+
+  .hero{position:relative;overflow:hidden;border-radius:14px;border:1px solid #DCEAF5;padding:22px 26px;margin-bottom:16px;min-height:120px;
+    background:linear-gradient(100deg,#E8F3FC 0%,#F4FAFE 55%,#E1F0FB 100%)}
+  .hero > *{position:relative;z-index:1}
+  .hero-date{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#0B2A4A}
+  .hero-date i{color:#0E6A86}
+  .hero h2{font-size:26px;font-weight:700;color:#0B2A4A;margin-top:8px;line-height:1.2}
+  .hero p{font-size:13px;color:#4A6078;margin-top:6px;max-width:72ch}
+  .hero-row{display:flex;align-items:center;gap:18px}
+  .hero-tile{width:60px;height:60px;border-radius:14px;background:#E4E1FB;color:#4B3FC8;font-size:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .hero .kick{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;color:#4A6078}
+  .hero-row h2{margin-top:2px}
+  .hero-art{position:absolute !important;right:0;top:0;bottom:0;width:330px;z-index:0 !important;pointer-events:none}
+  .hero-art svg{position:absolute;right:0;bottom:0;width:100%;height:100%}
+  .hero-art .script{position:absolute;right:150px;top:20px;font-family:var(--lp-script);font-weight:700;font-size:21px;line-height:1.05;color:#0B2A4A;transform:rotate(-8deg);text-align:center}
+  .hero-art .art-icons{position:absolute;right:82px;bottom:24px;display:flex;align-items:flex-end;gap:2px;color:#2563EB;font-size:34px}
+  .hero-art .art-icons .fa-shield-halved{font-size:22px;color:#0E9F6E;margin-left:-12px;background:#E1F0FB;border-radius:50%;padding:3px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+  .stat{background:#fff;border:1px solid #E3ECF4;border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 6px rgba(11,42,74,.04)}
+  .stat-ic{width:38px;height:38px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:var(--c);background:#EEF4FF;background:color-mix(in srgb,var(--c) 14%,#fff);flex-shrink:0}
+  .stat-body{flex:1;min-width:0}
+  .stat-body b{display:block;font-size:18px;font-weight:700;line-height:1.1;color:#0B2A4A}
+  .stat-lbl{font-size:12px;color:#4A6078;font-weight:500}
+  .stat-bar{margin-top:8px;height:4px;border-radius:4px;background:#EEF3F8;width:56px;overflow:hidden}
+  .stat-bar i{display:block;height:100%;background:var(--c);border-radius:4px}
+  .stat .chev{color:#7A90A8;font-size:12px}
+
+  .cat-title{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4A6078;margin:22px 0 10px}
+  .cat-title::after{content:'';flex:1;height:1px;background:#E3ECF4}
+  .cat-title em{font-style:normal;background:#E6EEF6;color:#0B2A4A;border-radius:999px;padding:1px 8px;letter-spacing:0}
+  .sys-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+  .sys-card{position:relative;overflow:hidden;background:#fff;border:1px solid #E3ECF4;border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;
+    box-shadow:0 2px 8px rgba(11,42,74,.05);transition:box-shadow .15s,border-color .15s}
+  .sys-card::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--c),#14B8A6)}
+  .sys-card::after{content:'';position:absolute;right:-80px;bottom:-110px;width:420px;height:230px;border-radius:50%;background:radial-gradient(closest-side,rgba(14,106,134,.09),transparent);pointer-events:none}
+  .sys-card:hover{border-color:#B9D3E6;box-shadow:0 10px 26px rgba(11,42,74,.08)}
+  .sys-ic{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:#EEF4FF;background:color-mix(in srgb,var(--c) 14%,#fff)}
+  .sys-body{flex:1;min-width:0;position:relative;z-index:1}
+  .sys-body h3{font-size:14.5px;font-weight:700;color:#0B2A4A;text-transform:uppercase;line-height:1.2}
+  .sys-cat{font-size:10.5px;color:#4A6078;font-weight:500;text-transform:uppercase}
+  .sys-tags{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0 3px}
+  .sys-tags .pill{font-size:10.5px;padding:2px 8px}
+  .sys-desc{font-size:11.5px;color:#4A6078;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .sys-open{position:relative;z-index:1;flex-shrink:0;height:32px;padding:0 12px;border-radius:8px;border:0;background:#0E6A86;color:#fff;font-weight:600;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}
+  .sys-open:hover{background:#0B5670}
+  .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:48px 24px;background:#fff;border:1.5px dashed #D3E1EE;border-radius:14px;color:#4A6078}
+  .empty i{font-size:30px;margin-bottom:8px;color:#7A90A8}
+  .empty b{color:#0B2A4A;font-size:16px}
+
+  .frame-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid #E3ECF4;flex-shrink:0}
+  .frame-title{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border-left:1px solid #E3ECF4;margin-left:4px;padding-left:12px}
+  .frame-title span{font-size:18px}
+  .frame-title b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .frame-wrap{flex:1;position:relative;background:#fff}
+  .frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .frame-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#4A6078;font-weight:600;background:#fff}
+  .frame-loading i{font-size:28px;color:#0E6A86}
+
+  /* ═══════════════ ADMIN ═══════════════ */
+  .admin .btn-primary{background:#4B3FC8}
+  .admin .btn-primary:hover{background:#3C32A8}
+  .adm-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+  .adm-grid.full{grid-template-columns:minmax(0,1fr)}
+  .adm-grid.full .adm-aside{display:none}
+  .adm-main{min-width:0}
+  .tabs{display:flex;gap:6px;padding:6px;background:#fff;border:1px solid #E3ECF4;border-radius:12px;margin-bottom:14px;overflow-x:auto;box-shadow:0 2px 6px rgba(11,42,74,.04)}
+  .tab{flex:1 0 auto;border:0;background:none;height:38px;padding:0 14px;border-radius:9px;font-weight:600;font-size:13px;color:#0B2A4A;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .tab i{color:#4A6078}
+  .tab:hover{background:#F2F7FB}
+  .tab.active{background:#4B3FC8;color:#fff}
+  .tab.active i{color:#fff}
+  .panel{background:#fff;border:1px solid #E3ECF4;border-radius:14px;box-shadow:0 2px 8px rgba(11,42,74,.04);overflow:hidden}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px 12px;flex-wrap:wrap}
+  .panel-head h3{font-size:16px;font-weight:700;color:#0B2A4A}
+  .panel-head p{font-size:12.5px;color:#4A6078;margin-top:2px;max-width:76ch}
+  .toolbar{display:flex;gap:10px;align-items:center;padding:0 18px 14px;flex-wrap:wrap}
+  .toolbar input,.toolbar select{height:40px;padding:0 14px;border:1px solid #DCE6F0;border-radius:10px;background-color:#fff;min-width:170px;font-size:13px;color:#0B2A4A}
+  .tb-label{font-size:13px;font-weight:600;color:#4A6078}
+  .search{position:relative;flex:1 1 260px}
+  .search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#7A90A8;font-size:13px;pointer-events:none}
+  .search input{width:100%;padding-left:38px}
+  .sel-ic{position:relative}
+  .sel-ic > i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#4A6078;font-size:12px;pointer-events:none;z-index:1}
+  .sel-ic select{padding-left:34px}
+  .table-wrap{overflow:auto;max-height:62vh;border-top:1px solid #EEF3F8}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+  th{position:sticky;top:0;z-index:1;text-align:left;font-weight:600;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#4A6078;background:#F7FAFD;padding:10px 12px;border-bottom:1px solid #EEF3F8;white-space:nowrap}
+  td{padding:10px 12px;border-bottom:1px solid #EEF3F8;vertical-align:middle;color:#0B2A4A}
+  tr:last-child td{border-bottom:0}
+  tr:hover td{background:#FAFCFE}
+  td[colspan]{text-align:center;color:#7A90A8;padding:44px 16px}
+  tr:hover td[colspan]{background:none}
+  td input,td select{width:100%;height:36px;padding:0 10px;border:1px solid #DCE6F0;border-radius:8px;min-width:120px;background-color:#fff}
+  .table-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid #EEF3F8;font-size:12.5px;color:#4A6078;flex-wrap:wrap}
+  .pager{display:flex;gap:6px;align-items:center}
+  .pager button{width:30px;height:30px;border-radius:50%;border:1px solid #E3ECF4;background:#fff;font-size:12px;font-weight:600;color:#0B2A4A}
+  .pager button:hover{border-color:#B9C7DD}
+  .pager button.on{background:#4B3FC8;border-color:#4B3FC8;color:#fff}
+  .pager button[disabled]{opacity:.4;cursor:default}
+  .cell-main{display:flex;align-items:center;gap:12px}
+  .cell-main b{display:block;font-weight:600}
+  .cell-main small{display:block;font-size:11.5px;color:#7A90A8}
+  .dt{white-space:nowrap;color:#4A6078;font-size:12px;line-height:1.3}
+  .dt small{display:block;color:#7A90A8;font-size:11px}
+  .cell-ic{width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:#EEF4FF;background:color-mix(in srgb,var(--c,#8C92AC) 13%,#fff);color:var(--c,#4A6078)}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:#EEF3F8;color:#4A6078;white-space:nowrap}
+  .pill.on{background:var(--ok-soft);color:var(--ok)} .pill.off{background:var(--danger-soft);color:var(--danger)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .pill.on::before,.pill.off::before,.pill.warn::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+  .pill.brand,.pill.r-super{background:#EDE9FE;color:#6D28D9}
+  .pill.r-admin{background:#E0EDFF;color:#1D4ED8}
+  .pill.r-lead{background:#FFF1DB;color:#B45309}
+  .pill.r-doer{background:#FFE4E6;color:#BE123C}
+  .pill.r-other{background:#DDF4F1;color:#0F766E}
+  .actions{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+  .hint{font-size:13px;color:#4A6078;background:#F2F7FB;border-radius:10px;padding:10px 12px;margin-bottom:14px}
+  .mono{font-family:Consolas,'Courier New',monospace;font-size:13px;word-break:break-all;background:var(--paper);padding:14px;border-radius:10px;border:1px dashed var(--ink-3)}
+
+  .adm-aside{display:flex;flex-direction:column;gap:14px}
+  .side-card{position:relative;overflow:hidden;background:#fff;border:1px solid #E3ECF4;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(11,42,74,.04)}
+  .side-card h4{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#0B2A4A;margin-bottom:12px}
+  .side-card h4 i{color:#EA7A0C}
+  .qa-grid,.sum-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .qa{display:flex;align-items:center;gap:10px;min-width:0;min-height:54px;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;color:#0B2A4A;text-align:left;
+    border:1px solid #DCE6F0;border-color:color-mix(in srgb,var(--c) 28%,#fff);background:#F7FAFD;background:color-mix(in srgb,var(--c) 8%,#fff)}
+  .qa i{color:var(--c);font-size:15px;width:18px;text-align:center}
+  .qa span{flex:1;text-align:left}
+  .qa:hover{background:color-mix(in srgb,var(--c) 15%,#fff)}
+  .sum{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:10px;background:#F7FAFD;background:color-mix(in srgb,var(--c) 9%,#fff)}
+  .sum > i{color:var(--c);font-size:16px;margin-top:2px}
+  .sum span{display:block;font-size:12px;color:#4A6078;font-weight:500}
+  .sum b{display:block;font-size:20px;font-weight:700;color:#0B2A4A;line-height:1.2}
+  .trust{display:flex;align-items:center;gap:12px;background:linear-gradient(110deg,#E3F4F6,#EEF7FD)}
+  .trust > i{font-size:30px;color:#0E6A86}
+  .trust b{display:block;font-size:14px;color:#0B2A4A}
+  .trust span{font-size:12px;color:#4A6078}
+  .trust svg{position:absolute;right:0;bottom:0;width:90px;height:80px}
+
+  /* ═══════════════ MODAL / TOAST ═══════════════ */
+  .overlay{position:fixed;inset:0;background:rgba(22,26,46,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;animation:fade .15s ease}
+  .modal{background:#fff;border-radius:var(--r-lg);width:100%;max-width:560px;max-height:92vh;display:flex;flex-direction:column;box-shadow:var(--sh-lg);animation:pop .18s ease}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line-2)}
+  .modal-head h3{font-family:var(--head);font-size:20px;font-weight:700}
+  .modal-head .icon-btn{width:34px;height:34px;border-color:transparent}
+  .modal-body{padding:22px;overflow-y:auto}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--line-2);background:#FBFBFD;border-radius:0 0 var(--r-lg) var(--r-lg)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .toast{position:fixed;bottom:24px;right:24px;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;z-index:60;font-size:14px;font-weight:500;max-width:min(420px,calc(100vw - 32px));box-shadow:var(--sh-lg);animation:pop .2s ease}
+  .toast i{color:#6EE7A8;font-size:16px}
+  .toast.bad{background:var(--danger)} .toast.bad i{color:#fff}
+  @keyframes fade{from{opacity:0}}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+
+  /* ═══════════════ SIDEBAR: logo + search on top, user area at bottom ═══════════════ */
+  .side-head{padding:14px 12px 6px;border-bottom:1px solid #E3ECF4;flex-shrink:0;position:relative;z-index:2}
+  .side-brand{display:flex;align-items:center;gap:10px;padding:2px 4px 12px}
+  .side-brand-text b{display:block;font-size:16px;font-weight:700;color:#0B2A4A;line-height:1.1;white-space:nowrap}
+  .side-brand-text small{display:block;font-size:11.5px;color:#4A6078;white-space:nowrap}
+  .side-search{position:relative;margin-bottom:8px}
+  .side-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#7A90A8;font-size:13px;pointer-events:none}
+  .side-search input{width:100%;height:38px;border:1px solid #DCE6F0;border-radius:10px;background:#fff;padding:0 12px 0 34px;font-size:13px;color:#0B2A4A}
+  .side-search input:focus{outline:none;border-color:#0E6A86;box-shadow:0 0 0 3px rgba(14,106,134,.12)}
+  .side-user{flex-shrink:0;border-top:1px solid #E3ECF4;padding:8px 12px 12px;background:#F3F8FC;position:relative;z-index:2}
+  .side-user .user-menu{position:relative}
+  .side-user .user-chip{width:100%;color:#0B2A4A;padding:6px}
+  .side-user .user-chip:hover{background:#E6F1FA}
+  .side-user .who{flex:1;min-width:0}
+  .side-user .who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side-user .who small{color:#4A6078}
+  .side-user .menu{top:auto;bottom:calc(100% + 6px);left:0;right:0;min-width:0}
+  .uc-chev{font-size:11px;color:#7A90A8}
+  #bellBtn .ic{position:relative}
+  #bellBtn .dot{position:absolute;top:-3px;right:-2px;width:9px;height:9px;border-radius:50%;background:#F43F5E;border:2px solid #F3F8FC}
+
+  /* Desktop: navbar hidden, sidebar closed by default, opens on hover */
+  @media (min-width:861px){
+    .topbar{display:none !important}
+    .shell{padding-left:68px}
+    .sidebar{position:absolute;top:0;bottom:0;left:0;z-index:40;width:68px;transition:width .2s ease,box-shadow .2s ease}
+    .sidebar:hover,.sidebar.pin{width:250px;box-shadow:0 18px 48px rgba(11,42,74,.18)}
+    body.cc-focus.in-frame .shell{padding-left:0}
+
+    .sidebar:not(:hover):not(.pin) .side-brand-text,
+    .sidebar:not(:hover):not(.pin) .side-search input,
+    .sidebar:not(:hover):not(.pin) .nav-item .lbl,
+    .sidebar:not(:hover):not(.pin) .nav-item .chev,
+    .sidebar:not(:hover):not(.pin) .nav-group,
+    .sidebar:not(:hover):not(.pin) .side-foot,
+    .sidebar:not(:hover):not(.pin) .who,
+    .sidebar:not(:hover):not(.pin) .uc-chev{display:none}
+    .sidebar:not(:hover):not(.pin) .side-head{padding:14px 8px 6px}
+    .sidebar:not(:hover):not(.pin) .side-brand{justify-content:center;padding:2px 0 12px}
+    .sidebar:not(:hover):not(.pin) .side-search{height:38px;border:1px solid #DCE6F0;border-radius:10px;background:#fff}
+    .sidebar:not(:hover):not(.pin) .side-search i{left:50%;transform:translate(-50%,-50%)}
+    .sidebar:not(:hover):not(.pin) .side-nav{padding:14px 8px}
+    .sidebar:not(:hover):not(.pin) .nav-item{justify-content:center;padding:10px}
+    .sidebar:not(:hover):not(.pin) .nav-item.active::before{left:-8px}
+    .sidebar:not(:hover):not(.pin) .side-user{padding:8px}
+    .sidebar:not(:hover):not(.pin) .user-chip{justify-content:center;padding:4px}
+  }
+
+  /* ═══════════════ RESPONSIVE ═══════════════ */
+  @media (max-width:1200px){
+    .lp-inner{grid-template-columns:minmax(0,1fr) 405px;padding:22px 5vw 0 4vw}
+    .lp-mid{display:none}
+  }
+  @media (max-height:680px) and (min-width:901px){
+    .lp{height:auto;min-height:100vh}
+    .lp-inner{padding-bottom:150px;padding-top:22px;align-items:start}
+    .lp-left{padding-bottom:0}
+  }
+  @media (max-width:1024px){ .home,.admin{padding:24px} }
+  @media (max-width:900px){
+    .lp{height:auto;min-height:100vh}
+    .lp-bg::after{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(236,245,255,.55))}
+    .lp-inner{grid-template-columns:1fr;justify-items:center;align-content:start;gap:22px;padding:56px 18px 160px}
+    .lp-left{align-items:center;text-align:center;padding-bottom:0}
+    .lp-left > :not(.lp-logo){display:none}
+    .lp-card{width:100%;max-width:440px;padding:24px 20px 20px}
+    .lp-tagline{right:20px;bottom:14px;font-size:19px}
+  }
+   @media (max-width:1280px){
+    .adm-grid{grid-template-columns:minmax(0,1fr)}
+    .adm-aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-height:660px){ .side-foot{display:none} }
+  @media (max-width:860px){
+    #menuBtn{display:inline-flex}
+    .topbar{gap:8px;padding:0 12px}
+    .logo{min-width:0}
+    .logo small{display:none}
+    .sidebar{position:absolute;top:0;bottom:0;left:0;z-index:40;transform:translateX(-100%);transition:transform .2s;box-shadow:var(--sh-lg)}
+    .sidebar.open{transform:none}
+    .sidebar.open + .scrim{display:block;position:absolute;inset:0;background:rgba(11,42,74,.35);z-index:39}
+    .home,.admin{padding:14px}
+    .hero{padding:18px}
+    .hero-art{display:none}
+    .hero h2{font-size:22px}
+    .sys-list{grid-template-columns:1fr}
+    .sys-card{flex-wrap:wrap;padding:18px}
+    .sys-open{width:100%;justify-content:center}
+    .grid2{grid-template-columns:1fr}
+    .search,.sel-ic,.toolbar input,.toolbar select{width:100%;min-width:0;flex:1 1 100%}
+    .toast{left:16px;right:16px;bottom:16px}
+  }
+  @media (max-width:520px){ .stats{grid-template-columns:1fr} }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+  .spin{animation:spin 1s linear infinite !important} @keyframes spin{to{transform:rotate(360deg)}}
+  .eye-wrap{position:relative;display:block}
+  .eye-wrap input{padding-right:44px !important}
+  .eye-wrap .toggle-pass{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:8px;background:none;color:#5B6B85}
+  .eye-wrap .toggle-pass:hover{background:#F1F5FB}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN + FIRST PASSWORD CHANGE ═══════════ -->
+<section id="authShell" class="lp hidden">
+  <div class="lp-bg" id="lpBg" aria-hidden="true">
+    <svg viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBE0F7"/><stop offset=".6" stop-color="#E8F2FD"/><stop offset="1" stop-color="#F4F8FD"/></linearGradient>
+        <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8F9FB"/><stop offset="1" stop-color="#DCE3EA"/></linearGradient>
+        <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E40AF"/><stop offset=".55" stop-color="#3B82F6"/><stop offset="1" stop-color="#BFDBFE"/></linearGradient>
+        <linearGradient id="lf1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CC55A"/><stop offset="1" stop-color="#2F7D32"/></linearGradient>
+        <linearGradient id="lf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5DAF45"/><stop offset="1" stop-color="#215E25"/></linearGradient>
+        <filter id="bFar" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="8"/></filter>
+        <filter id="bMid" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.5"/></filter>
+        <filter id="bNear" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.1"/></filter>
+      </defs>
+      <rect width="1440" height="810" fill="url(#sky)"/>
+      <g filter="url(#bFar)" opacity=".6"><rect x="560" y="190" width="90" height="380" fill="#B6CDE8"/><rect x="668" y="120" width="118" height="450" fill="#B6CDE8"/><rect x="800" y="230" width="84" height="340" fill="#B6CDE8"/><rect x="902" y="90" width="140" height="480" fill="#B6CDE8"/><rect x="1060" y="200" width="96" height="370" fill="#B6CDE8"/><rect x="1176" y="140" width="128" height="430" fill="#B6CDE8"/><rect x="1320" y="240" width="120" height="330" fill="#B6CDE8"/></g>
+      <g filter="url(#bMid)" fill="#F3F7FB">
+        <rect x="532" y="0" width="16" height="580"/><rect x="772" y="0" width="16" height="580"/>
+        <rect x="1012" y="0" width="16" height="580"/><rect x="1252" y="0" width="16" height="580"/>
+        <rect x="532" y="56" width="908" height="10"/>
+      </g>
+      <polygon points="930,0 1120,0 780,560 590,560" fill="#fff" opacity=".22" filter="url(#bFar)"/>
+      <rect x="0" y="0" width="532" height="600" fill="#F4F8FC"/>
+      <g filter="url(#bNear)">
+        <rect x="340" y="556" width="1100" height="48" fill="url(#desk)"/>
+        <rect x="340" y="604" width="1100" height="22" fill="#C7D2DE"/>
+        <rect x="340" y="626" width="1100" height="190" fill="#B4C6D9"/>
+        <ellipse cx="715" cy="566" rx="170" ry="8" fill="#1E293B" opacity=".12"/>
+        <rect x="600" y="388" width="230" height="164" rx="8" fill="#2A3140"/>
+        <rect x="609" y="397" width="212" height="146" rx="4" fill="url(#scr)"/>
+        <polygon points="609,397 700,397 609,500" fill="#fff" opacity=".12"/>
+        <polygon points="582,552 848,552 872,568 558,568" fill="#D3D9E1"/>
+        <rect x="558" y="568" width="314" height="5" rx="2" fill="#A9B4C1"/>
+        <path d="M596 518 q22 0 22 18 q0 18 -22 18" fill="none" stroke="#E6EBF1" stroke-width="7"/>
+        <rect x="540" y="500" width="58" height="68" rx="7" fill="#FFFFFF" stroke="#E2E8F0"/>
+        <ellipse cx="569" cy="501" rx="29" ry="5" fill="#EEF2F6"/>
+        <rect x="551" y="517" width="3.6" height="22" rx="1" fill="#7B3FA8"/><rect x="556" y="517" width="3.6" height="22" rx="1" fill="#3F3FA8"/><rect x="561" y="517" width="3.6" height="22" rx="1" fill="#1F7AE0"/><rect x="566" y="517" width="3.6" height="22" rx="1" fill="#1E9A57"/><rect x="571" y="517" width="3.6" height="22" rx="1" fill="#F2B705"/><rect x="576" y="517" width="3.6" height="22" rx="1" fill="#F07A1A"/><rect x="581" y="517" width="3.6" height="22" rx="1" fill="#D63A3A"/>
+        <ellipse cx="1375" cy="562" rx="66" ry="7" fill="#1E293B" opacity=".12"/>
+        <ellipse cx="1375" cy="400" rx="14" ry="75" fill="url(#lf2)" transform="rotate(-72 1375 475)"/><ellipse cx="1375" cy="385" rx="17" ry="90" fill="url(#lf1)" transform="rotate(-55 1375 475)"/><ellipse cx="1375" cy="375" rx="20" ry="100" fill="url(#lf2)" transform="rotate(-40 1375 475)"/><ellipse cx="1375" cy="368" rx="14" ry="108" fill="url(#lf1)" transform="rotate(-26 1375 475)"/><ellipse cx="1375" cy="362" rx="17" ry="112" fill="url(#lf2)" transform="rotate(-12 1375 475)"/><ellipse cx="1375" cy="360" rx="20" ry="115" fill="url(#lf1)" transform="rotate(0 1375 475)"/><ellipse cx="1375" cy="364" rx="14" ry="111" fill="url(#lf2)" transform="rotate(12 1375 475)"/><ellipse cx="1375" cy="370" rx="17" ry="105" fill="url(#lf1)" transform="rotate(26 1375 475)"/><ellipse cx="1375" cy="378" rx="20" ry="98" fill="url(#lf2)" transform="rotate(40 1375 475)"/><ellipse cx="1375" cy="388" rx="14" ry="88" fill="url(#lf1)" transform="rotate(55 1375 475)"/><ellipse cx="1375" cy="400" rx="17" ry="75" fill="url(#lf2)" transform="rotate(70 1375 475)"/><ellipse cx="1375" cy="405" rx="20" ry="70" fill="url(#lf1)" transform="rotate(-62 1375 475)"/><ellipse cx="1375" cy="392" rx="14" ry="82" fill="url(#lf2)" transform="rotate(48 1375 475)"/><ellipse cx="1375" cy="380" rx="17" ry="95" fill="url(#lf1)" transform="rotate(-18 1375 475)"/><ellipse cx="1375" cy="375" rx="20" ry="100" fill="url(#lf2)" transform="rotate(20 1375 475)"/>
+        <rect x="1318" y="468" width="114" height="94" rx="12" fill="#FFFFFF" stroke="#E5EAF0"/>
+        <rect x="1347" y="500" width="6" height="34" rx="1.5" fill="#7B3FA8"/><rect x="1356" y="500" width="6" height="34" rx="1.5" fill="#3F3FA8"/><rect x="1365" y="500" width="6" height="34" rx="1.5" fill="#1F7AE0"/><rect x="1374" y="500" width="6" height="34" rx="1.5" fill="#1E9A57"/><rect x="1383" y="500" width="6" height="34" rx="1.5" fill="#F2B705"/><rect x="1392" y="500" width="6" height="34" rx="1.5" fill="#F07A1A"/><rect x="1401" y="500" width="6" height="34" rx="1.5" fill="#D63A3A"/>
+      </g>
+    </svg>
+    <div class="lp-photo"></div>
+  </div>
+
+  <div class="lp-powered">
+    <span>Powered by</span>
+    <span class="mini-bars bars" id="poweredMark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </div>
+
+  <div class="lp-inner">
+    <!-- LEFT -->
+    <div class="lp-left">
+      <div class="lp-logo" id="lpLogo">
+        <span class="logo-bars bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="logo-text"><b>VIBGYOR</b><small>Poly Additives Pvt. Ltd.</small></span>
+      </div>
+
+      <div class="lp-kicker"><span></span>DELEGATION ERP SYSTEM<span></span></div>
+
+      <h1 class="lp-title">Smarter Workflows.<br><em>Better Results.</em></h1>
+      <p class="lp-text">One platform to manage your delegation, checklist, FMS, performance and more — all in one place.</p>
+
+      <ul class="lp-feats">
+        <li><span class="fi" style="--fc:#2563EB"><i class="fa-solid fa-user-group"></i></span>Delegation<br>Management</li>
+        <li><span class="fi" style="--fc:#16A34A"><i class="fa-solid fa-clipboard-check"></i></span>Checklist<br>Tracking</li>
+        <li><span class="fi" style="--fc:#7C3AED"><i class="fa-solid fa-database"></i></span>FMS<br>Management</li>
+        <li><span class="fi" style="--fc:#EA7A0C"><i class="fa-solid fa-chart-simple"></i></span>Score Card<br>&amp; KRA/KPI</li>
+        <li><span class="fi" style="--fc:#0284C7"><i class="fa-solid fa-gear"></i></span>Settings &amp;<br>Employee Management</li>
+        <li><span class="fi" style="--fc:#DB2777"><i class="fa-solid fa-bell"></i></span>Automated<br>Notifications</li>
+      </ul>
+
+      <div class="lp-welcome">
+        <span class="script">Welcome to</span>
+        <b>Vibgyor ERP</b>
+        <small>Your Work. Our Priority.</small>
+      </div>
+    </div>
+
+    <!-- MIDDLE -->
+    <div class="lp-mid" aria-hidden="true"><span>Small<br>Steps<br>Big<br>Progress</span></div>
+
+    <!-- CARD -->
+    <div class="lp-card">
+      <span class="lp-badge"><i class="fa-solid fa-asterisk"></i> Welcome Back!</span>
+
+      <!-- Login -->
+      <div id="loginView" class="hidden">
+        <h2>Login to Your Account</h2>
+        <p class="lp-sub">Access your Vibgyor ERP System</p>
+        <form id="loginForm" autocomplete="on">
+          <div class="lp-input">
+            <i class="fa-regular fa-user"></i>
+            <input id="lgUser" autocomplete="username" placeholder="Username / Email ID" aria-label="Username or email" required>
+          </div>
+          <div class="lp-input">
+            <i class="fa-solid fa-lock"></i>
+            <input id="lgPass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+            <button type="button" class="toggle-pass" data-for="lgPass" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+          </div>
+          <div class="lp-row">
+            <label class="lp-check"><input type="checkbox" id="lgRemember"> Remember me</label>
+            <button type="button" class="lp-link" id="forgotBtn">Forgot Password?</button>
+          </div>
+          <button class="lp-btn" id="loginBtn" type="submit"><i class="fa-solid fa-arrow-right"></i> Login</button>
+          <div class="err" id="loginErr" role="alert"></div>
+        </form>
+
+        <div class="lp-or">or login with</div>
+        <div class="lp-social">
+          <button type="button" class="social-btn" data-provider="Google" aria-label="Login with Google" title="Google">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          </button>
+          <button type="button" class="social-btn" data-provider="Microsoft" aria-label="Login with Microsoft" title="Microsoft">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="19" height="19" fill="#F25022"/><rect x="25" y="4" width="19" height="19" fill="#7FBA00"/><rect x="4" y="25" width="19" height="19" fill="#00A4EF"/><rect x="25" y="25" width="19" height="19" fill="#FFB900"/></svg>
+          </button>
+          <button type="button" class="social-btn" data-provider="Outlook" aria-label="Login with Outlook" title="Outlook">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="8" width="26" height="32" rx="3" fill="#28A8EA"/><path d="M18 18h26v18a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z" fill="#0078D4"/><path d="m18 18 13 9 13-9" fill="none" stroke="#50D9FF" stroke-width="2"/><rect x="4" y="12" width="24" height="24" rx="3" fill="#0A5BB5"/><ellipse cx="16" cy="24" rx="6" ry="7" fill="none" stroke="#fff" stroke-width="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- First-login password change -->
+      <div id="pwView" class="hidden">
+        <h2>Set a New Password</h2>
+        <p class="lp-sub">First sign-in. Use at least 8 characters with letters and numbers.</p>
+        <form id="pwForm">
+          <div class="lp-input"><i class="fa-solid fa-lock"></i><input id="fpOld" type="password" autocomplete="current-password" placeholder="Current password" aria-label="Current password" required></div>
+          <div class="lp-input"><i class="fa-solid fa-key"></i><input id="fpNew" type="password" autocomplete="new-password" placeholder="New password" aria-label="New password" required></div>
+          <div class="lp-input"><i class="fa-solid fa-key"></i><input id="fpNew2" type="password" autocomplete="new-password" placeholder="Confirm new password" aria-label="Confirm new password" required></div>
+          <button class="lp-btn" id="fpBtn" type="submit"><i class="fa-solid fa-check"></i> Save Password</button>
+          <button class="lp-btn-ghost" id="fpCancel" type="button">Sign out</button>
+          <div class="err" id="fpErr" role="alert"></div>
+        </form>
+      </div>
+
+      <!-- Forgot password: OTP on email -->
+      <div id="otpView" class="hidden">
+        <h2>Reset Your Password</h2>
+        <p class="lp-sub" id="otpSub">Enter your username or email. We will send a 6-digit OTP to your registered email.</p>
+        <form id="otpForm" autocomplete="off">
+          <div class="lp-input"><i class="fa-regular fa-user"></i><input id="otUser" placeholder="Username / Email ID" aria-label="Username or email" required></div>
+          <div id="otStep2" class="hidden">
+            <div class="lp-input"><i class="fa-solid fa-shield-halved"></i><input id="otCode" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" aria-label="OTP"></div>
+            <div class="lp-input"><i class="fa-solid fa-key"></i><input id="otNew" type="password" autocomplete="new-password" placeholder="New password" aria-label="New password"></div>
+            <div class="lp-input"><i class="fa-solid fa-key"></i><input id="otNew2" type="password" autocomplete="new-password" placeholder="Confirm new password" aria-label="Confirm new password"></div>
+          </div>
+          <button class="lp-btn" id="otBtn" type="submit"><i class="fa-solid fa-paper-plane"></i> Send OTP</button>
+          <div class="lp-row" style="margin:12px 0 0">
+            <button type="button" class="lp-link hidden" id="otResend">Resend OTP</button>
+            <button type="button" class="lp-link" id="otBack">Back to login</button>
+          </div>
+          <div class="err" id="otErr" role="alert"></div>
+        </form>
+      </div>
+
+      <div class="lp-help">
+        <span class="hi"><i class="fa-solid fa-shield-halved"></i></span>
+        <div><b>Need help?</b><a id="helpMail" href="mailto:info@vibgyor-poly.com">contact: info@vibgyor-poly.com</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-waves" aria-hidden="true">
+    <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="wg1" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#22B3E0"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
+        <linearGradient id="wg2" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0E3A8A"/><stop offset=".55" stop-color="#1D4ED8"/><stop offset="1" stop-color="#0B2A6B"/></linearGradient>
+      </defs>
+      <path d="M0,118 C300,52 620,168 960,112 C1180,76 1330,92 1440,66 L1440,200 L0,200 Z" fill="rgba(125,195,240,.35)"/>
+      <path d="M0,150 C300,94 610,192 910,142 C1150,104 1310,132 1440,104 L1440,200 L0,200 Z" fill="url(#wg1)"/>
+      <path d="M0,150 C300,94 610,192 910,142 C1150,104 1310,132 1440,104" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2"/>
+      <path d="M0,176 C270,142 570,206 880,172 C1120,148 1300,168 1440,142 L1440,200 L0,200 Z" fill="url(#wg2)"/>
+    </svg>
+  </div>
+  <div class="lp-tagline" aria-hidden="true">Together Towards<br>a Brighter Future</div>
+</section>
+<!-- ═══════════ PORTAL ═══════════ -->
+<section id="portalView" class="hidden">
+  <header class="topbar">
+    <button class="icon-btn" id="menuBtn" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+    <div class="logo"><span class="logo-img"><img src="https://vibgyorpoly.com/wp-content/uploads/2026/08/Web-Logo-PNG-scaled-e1785992131299-1024x821.png" alt="Vibgyor"></span><div><b>Vibgyor</b><small>Control Center</small></div></div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Systems">
+      <div class="side-head">
+        <div class="side-brand">
+          <span class="logo-img"><img src="https://vibgyorpoly.com/wp-content/uploads/2026/08/Web-Logo-PNG-scaled-e1785992131299-1024x821.png" alt="Vibgyor"></span>
+          <div class="side-brand-text"><b>Vibgyor</b><small>Control Center</small></div>
+        </div>
+        <div class="side-search"><i class="fa-solid fa-magnifying-glass"></i><input id="topSearch" placeholder="Search systems, modules..." aria-label="Search"></div>
+      </div>
+      <nav class="side-nav" id="sideNav"></nav>
+      <div class="side-foot" aria-hidden="true">
+        <svg viewBox="0 0 250 180" preserveAspectRatio="none">
+          <path d="M0 70 C70 40 150 95 250 55 L250 180 L0 180 Z" fill="#DCEDF9"/>
+          <path d="M0 110 C80 80 160 135 250 100 L250 180 L0 180 Z" fill="#CBE3F5"/>
+          <g transform="translate(212 178)" opacity=".85">
+            <path d="M0 0 C-2 -30 2 -60 8 -86" stroke="#3E9B6A" stroke-width="2.5" fill="none"/>
+            <path d="M0 0 C12 -10 30 -10 40 0 C30 10 12 10 0 0Z" fill="#5DBB86" transform="translate(2 -30) rotate(-40)"/>
+            <path d="M0 0 C12 -10 30 -10 40 0 C30 10 12 10 0 0Z" fill="#7CCB9B" transform="translate(4 -52) rotate(-140)"/>
+            <path d="M0 0 C12 -10 30 -10 40 0 C30 10 12 10 0 0Z" fill="#4AAE78" transform="translate(6 -70) rotate(-60)"/>
+            <path d="M0 0 C10 -8 24 -8 32 0 C24 8 10 8 0 0Z" fill="#8FD6A9" transform="translate(8 -86) rotate(-110)"/>
+          </g>
+        </svg>
+        <p id="sideNote"></p>
+      </div>
+      <div class="side-user">
+        <button class="nav-item" id="bellBtn" type="button" title="Notifications" aria-label="Notifications">
+          <span class="ic"><i class="fa-solid fa-bell"></i><span class="dot hidden" id="bellDot"></span></span><span class="lbl">Notifications</span>
+        </button>
+        <div class="user-menu">
+          <button class="user-chip" id="userChip" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="avatar" id="whoAvatar"></span>
+            <span class="who"><b id="whoName"></b><small id="whoRole"></small></span>
+            <i class="fa-solid fa-chevron-up uc-chev"></i>
+          </button>
+          <div class="menu hidden" id="userMenu">
+            <button id="pwBtn" type="button"><i class="fa-solid fa-key"></i> Change password</button>
+            <hr>
+            <button id="logoutBtn" type="button" class="danger"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <main class="main">
+      <!-- HOME -->
+      <div class="home" id="homeView">
+        <div class="hero">
+          <div class="hero-date"><i class="fa-regular fa-calendar"></i><span id="today"></span></div>
+          <h2 id="greet"></h2>
+          <p>Choose a system to open. Each one opens with your own role and permissions.</p>
+          <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 330 130" preserveAspectRatio="xMaxYMax meet">
+              <path d="M40 130 C120 95 210 125 330 70 L330 130 Z" fill="#D3E9F8" opacity=".9"/>
+              <g transform="translate(278 130)">
+                <path d="M0 0 C-3 -40 2 -80 12 -112" stroke="#2F8F5B" stroke-width="3" fill="none"/>
+                <path d="M0 0 C18 -15 46 -15 62 0 C46 15 18 15 0 0Z" fill="#3FAF6E" transform="translate(2 -36) rotate(-30)"/>
+                <path d="M0 0 C18 -15 46 -15 62 0 C46 15 18 15 0 0Z" fill="#6CC48B" transform="translate(3 -50) rotate(-150)"/>
+                <path d="M0 0 C18 -15 46 -15 62 0 C46 15 18 15 0 0Z" fill="#2E9A5E" transform="translate(6 -76) rotate(-45)"/>
+                <path d="M0 0 C16 -13 40 -13 54 0 C40 13 16 13 0 0Z" fill="#86D3A0" transform="translate(8 -90) rotate(-135)"/>
+                <path d="M0 0 C14 -12 34 -12 46 0 C34 12 14 12 0 0Z" fill="#4DB57A" transform="translate(12 -112) rotate(-80)"/>
+              </g>
+            </svg>
+            <span class="script">Small steps<br>create big progress!</span>
+          </div>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div id="tiles"></div>
+      </div>
+
+      <!-- SYSTEM FRAME -->
+      <div class="hidden" id="frameView" style="flex:1;display:flex;flex-direction:column">
+        <div class="frame-bar">
+          <button class="btn btn-ghost btn-sm" id="backBtn"><i class="fa-solid fa-arrow-left"></i> Home</button>
+          <div class="frame-title"><span id="frameIcon"></span><b id="frameTitle"></b></div>
+          <button class="icon-btn sm" id="focusBtn" title="Hide Control Center bars" aria-label="Hide Control Center bars"><i class="fa-solid fa-expand"></i></button>
+          <button class="icon-btn sm" id="reloadBtn" title="Reload system" aria-label="Reload system"><i class="fa-solid fa-rotate-right"></i></button>
+          <button class="icon-btn sm" id="newTabBtn" title="Open in new tab" aria-label="Open in new tab"><i class="fa-solid fa-up-right-from-square"></i></button>
+        </div>
+        <div class="frame-wrap">
+          <div class="frame-loading" id="frameLoading"><i class="fa-solid fa-circle-notch spin"></i> Opening system</div>
+          <iframe id="moduleFrame" title="System" allow="clipboard-write"></iframe>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div class="admin hidden" id="adminView">
+        <div class="hero hero-row">
+          <span class="hero-tile"><i class="fa-solid fa-users-gear"></i></span>
+          <div>
+            <span class="kick">ADMIN PANEL</span>
+            <h2>Manage Users &amp; Access</h2>
+            <p>Add, edit and manage users, roles, systems and permissions for the entire organization.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 330 130" preserveAspectRatio="xMaxYMax meet">
+              <path d="M40 130 C120 95 210 125 330 70 L330 130 Z" fill="#D3E9F8" opacity=".9"/>
+              <g transform="translate(300 130)">
+                <path d="M0 0 C-2 -30 2 -60 8 -84" stroke="#2F8F5B" stroke-width="2.5" fill="none"/>
+                <path d="M0 0 C14 -12 36 -12 48 0 C36 12 14 12 0 0Z" fill="#3FAF6E" transform="translate(2 -28) rotate(-150)"/>
+                <path d="M0 0 C14 -12 36 -12 48 0 C36 12 14 12 0 0Z" fill="#6CC48B" transform="translate(4 -50) rotate(-40)"/>
+                <path d="M0 0 C12 -10 30 -10 40 0 C30 10 12 10 0 0Z" fill="#2E9A5E" transform="translate(7 -70) rotate(-130)"/>
+                <path d="M0 0 C12 -10 30 -10 40 0 C30 10 12 10 0 0Z" fill="#86D3A0" transform="translate(8 -84) rotate(-70)"/>
+              </g>
+            </svg>
+            <span class="script">Secure Access<br>Better Control!</span>
+            <span class="art-icons"><i class="fa-solid fa-user-group"></i><i class="fa-solid fa-shield-halved"></i></span>
+          </div>
+        </div>
+
+        <div class="adm-grid" id="admGrid">
+          <div class="adm-main">
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-tab="users"><i class="fa-solid fa-users"></i> Users</button>
+              <button class="tab" data-tab="access"><i class="fa-solid fa-user-shield"></i> Access</button>
+              <button class="tab" data-tab="roles"><i class="fa-solid fa-shield-halved"></i> Roles</button>
+              <button class="tab" data-tab="systems"><i class="fa-solid fa-table-cells-large"></i> Systems</button>
+              <button class="tab" data-tab="departments"><i class="fa-solid fa-building"></i> Departments</button>
+              <button class="tab hidden" data-tab="features"><i class="fa-solid fa-star"></i> Features</button>
+              <button class="tab hidden" data-tab="logs"><i class="fa-solid fa-clock-rotate-left"></i> Logs</button>
+            </div>
+
+            <section class="panel" data-pane="users">
+              <div class="panel-head">
+                <div><h3>Users</h3><p>View, add, edit and manage system users.</p></div>
+                <button class="btn btn-primary" id="addUserBtn"><i class="fa-solid fa-plus"></i><span>Add User</span></button>
+              </div>
+              <div class="toolbar">
+                <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="userSearch" placeholder="Search by name, username, email or department..."></div>
+                <div class="sel-ic"><i class="fa-solid fa-user-tag"></i><select id="userRoleF"></select></div>
+                <div class="sel-ic"><i class="fa-solid fa-filter"></i><select id="userDeptF"></select></div>
+              </div>
+              <div class="table-wrap"><table id="usersTable"></table></div>
+              <div class="table-foot"><span id="userCount"></span><div class="pager" id="userPager"></div></div>
+            </section>
+
+            <section class="panel hidden" data-pane="access">
+              <div class="panel-head">
+                <div><h3>User access</h3><p>Pick a user, then choose a role for each system. Leave the role empty to remove access. Valid from and to dates are optional. Super Admins can open every system even without a role.</p></div>
+                <button class="btn btn-primary" id="saveAccessBtn"><i class="fa-solid fa-floppy-disk"></i> Save access</button>
+              </div>
+              <div class="toolbar">
+                <label class="tb-label" for="accUser">User</label>
+                <select id="accUser"></select>
+              </div>
+              <div class="table-wrap"><table id="accessTable"></table></div>
+            </section>
+
+            <section class="panel hidden" data-pane="roles">
+              <div class="panel-head">
+                <div><h3>Roles</h3><p>Roles decide what a user can do inside each system.</p></div>
+                <button class="btn btn-primary" id="addRoleBtn"><i class="fa-solid fa-plus"></i> Add role</button>
+              </div>
+              <div class="toolbar">
+                <label class="tb-label" for="roleSysFilter">System</label>
+                <select id="roleSysFilter"></select>
+              </div>
+              <div class="table-wrap"><table id="rolesTable"></table></div>
+            </section>
+
+            <section class="panel hidden" data-pane="systems">
+              <div class="panel-head">
+                <div><h3>Systems</h3><p>A system appears on users' dashboards only after it has a web app URL, at least one role, and users with access.</p></div>
+                <button class="btn btn-primary" id="addSystemBtn"><i class="fa-solid fa-plus"></i> Add system</button>
+              </div>
+              <div class="table-wrap"><table id="systemsTable"></table></div>
+            </section>
+
+            <section class="panel hidden" data-pane="departments">
+              <div class="panel-head">
+                <div><h3>Departments</h3><p>Departments come from user records. Edit a user to change their department.</p></div>
+              </div>
+              <div class="table-wrap"><table id="deptTable"></table></div>
+            </section>
+
+            <section class="panel hidden" data-pane="features">
+              <div class="panel-head">
+                <div><h3>Features</h3><p>Features control buttons and actions inside a system. A role gets a feature only if its code is listed in Allowed roles, or if you write ALL. System admins always get every feature.</p></div>
+                <button class="btn btn-primary" id="saveFeatBtn"><i class="fa-solid fa-floppy-disk"></i> Save features</button>
+              </div>
+              <div class="toolbar">
+                <label class="tb-label" for="featSys">System</label>
+                <select id="featSys"></select>
+                <div class="grow"></div>
+                <button class="btn btn-ghost" id="addFeatBtn"><i class="fa-solid fa-plus"></i> Add feature</button>
+              </div>
+              <div class="table-wrap"><table id="featTable"></table></div>
+            </section>
+
+            <section class="panel hidden" data-pane="logs">
+              <div class="panel-head">
+                <div><h3>Activity logs</h3><p>Sign-ins, system opens and admin changes, newest first.</p></div>
+              </div>
+              <div class="toolbar">
+                <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="logQ" placeholder="Search user, action, detail"></div>
+                <select id="logSys"></select>
+                <select id="logRes"><option value="">All results</option><option>OK</option><option>FAIL</option><option>BLOCKED</option></select>
+                <button class="btn btn-ghost" id="logLoad"><i class="fa-solid fa-filter"></i> Show logs</button>
+              </div>
+              <div class="table-wrap"><table id="logTable"><tr><td colspan="6">Choose filters and select Show logs.</td></tr></table></div>
+            </section>
+          </div>
+
+          <aside class="adm-aside">
+            <div class="side-card">
+              <h4><i class="fa-solid fa-bolt"></i> Quick Actions</h4>
+              <div class="qa-grid">
+                <button class="qa" data-qa="addUser" style="--c:#2563EB"><i class="fa-solid fa-user-plus"></i><span>Add User</span></button>
+                <button class="qa" data-qa="roles" style="--c:#0E9F6E"><i class="fa-solid fa-shield-halved"></i><span>Manage Roles</span></button>
+                <button class="qa" data-qa="departments" style="--c:#EA7A0C"><i class="fa-solid fa-building"></i><span>Manage Departments</span></button>
+                <button class="qa" data-qa="systems" style="--c:#2563EB"><i class="fa-solid fa-gear"></i><span>System Settings</span></button>
+              </div>
+            </div>
+            <div class="side-card">
+              <h4><i class="fa-solid fa-chart-simple" style="color:#2563EB"></i> User Summary</h4>
+              <div class="sum-grid" id="userSummary"></div>
+            </div>
+            <div class="side-card trust">
+              <i class="fa-solid fa-shield-halved"></i>
+              <div><b>Your data, our priority</b><span>Secure. Simple. Efficient.</span></div>
+              <svg viewBox="0 0 90 80" aria-hidden="true">
+                <g transform="translate(70 80)" opacity=".8">
+                  <path d="M0 0 C-2 -20 1 -40 6 -58" stroke="#3E9B6A" stroke-width="2" fill="none"/>
+                  <path d="M0 0 C10 -8 24 -8 32 0 C24 8 10 8 0 0Z" fill="#5DBB86" transform="translate(1 -22) rotate(-150)"/>
+                  <path d="M0 0 C10 -8 24 -8 32 0 C24 8 10 8 0 0Z" fill="#7CCB9B" transform="translate(3 -38) rotate(-40)"/>
+                  <path d="M0 0 C8 -7 20 -7 26 0 C20 7 8 7 0 0Z" fill="#4AAE78" transform="translate(6 -56) rotate(-110)"/>
+                </g>
+              </svg>
+            </div>
+          </aside>
+        </div>
+
+        <div class="menu hidden" id="rowMenu" style="position:fixed"></div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ═══════════ MODAL ═══════════ -->
+<div class="overlay hidden" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button class="icon-btn" id="modalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+/* ════════════ BRANDING — paste your Google Drive links here ════════════
+   Share each file as "Anyone with the link → Viewer" and paste the normal share link.
+   Leave a value empty to use the built-in design. */
+var BRAND = {
+  LOGO_URL:       'https://vibgyorpoly.com/wp-content/uploads/2026/08/Web-Logo-PNG-scaled-e1785992131299-1024x821.png',
+  BG_URL:         '',   // Login background photo
+  POWERED_BY_URL: '',   // Small "Powered by" logo (optional)
+  HELP_EMAIL:     'info@vibgyor-poly.com'
+};
+
+/* ════════════ STATE + UTILS ════════════ */
+var S = { token: null, hub: null, current: null, admin: null, feats: [], remember: false };
+var $ = function (id) { return document.getElementById(id); };
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function isT(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
+
+/* "Remember me" keeps the session after the browser closes (localStorage); otherwise it ends with the tab. */
+function store(v) {
+  try {
+    sessionStorage.removeItem('vib_hub'); localStorage.removeItem('vib_hub');
+    if (v) localStorage.setItem('vib_hub', v);   // stays signed in until Sign out
+  } catch (e) {}
+}
+function stored() {
+  try {
+    var s = sessionStorage.getItem('vib_hub'); if (s) return s;
+    var l = localStorage.getItem('vib_hub'); if (l) { S.remember = true; return l; }
+  } catch (e) {}
+  return null;
+}
+
+/* Converts any Google Drive share link into a direct image link */
+function driveImg(link) {
+  link = String(link || '').trim();
+  if (!link) return '';
+  var m = link.match(/\/d\/([\w-]{20,})/) || link.match(/[?&]id=([\w-]{20,})/);
+  return m ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=w2400' : link;
+}
+function loadImg(src, onOk) {
+  if (!src) return;
+  var img = new Image();
+  img.onload = function () { onOk(img); };
+  img.src = src;
+}
+(function applyBrand() {
+  loadImg(driveImg(BRAND.BG_URL), function (img) {
+    document.documentElement.style.setProperty('--login-bg', 'url("' + img.src + '")');
+    $('lpBg').classList.add('has-photo');
+  });
+  loadImg(driveImg(BRAND.LOGO_URL), function (img) {
+    img.alt = 'Vibgyor Poly Additives Pvt. Ltd.';
+    $('lpLogo').innerHTML = ''; $('lpLogo').appendChild(img);
+  });
+  loadImg(driveImg(BRAND.POWERED_BY_URL), function (img) {
+    img.alt = '';
+    $('poweredMark').className = ''; $('poweredMark').innerHTML = ''; $('poweredMark').appendChild(img);
+  });
+  $('helpMail').href = 'mailto:' + BRAND.HELP_EMAIL;
+  $('helpMail').textContent = 'contact: ' + BRAND.HELP_EMAIL;
+})();
+
+var toastTimer;
+function toast(msg, bad) {
+  var t = $('toast');
+  t.innerHTML = '<i class="fa-solid ' + (bad ? 'fa-circle-exclamation' : 'fa-circle-check') + '"></i><span>' + esc(msg) + '</span>';
+  t.className = 'toast' + (bad ? ' bad' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 3500);
+}
+
+/* google.script.run → Promise, with session handling */
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) {
+      var msg = e && e.message ? e.message : String(e);
+      if (msg.indexOf('SESSION_EXPIRED') > -1) { signOutLocal('Your session ended. Sign in again.'); reject(new Error('')); return; }
+      if (msg.indexOf('PASSWORD_CHANGE_REQUIRED') > -1) { showView('pwView'); reject(new Error('')); return; }
+      reject(new Error(msg));
+    });
+    r[fn].apply(r, args);
+  });
+}
+function fail(err) { if (err && err.message) toast(err.message, true); }
+
+function showView(id) {
+  var auth = id !== 'portalView';
+  $('authShell').classList.toggle('hidden', !auth);
+  $('portalView').classList.toggle('hidden', auth);
+  ['loginView', 'pwView', 'otpView'].forEach(function (v) { $(v).classList.toggle('hidden', v !== id); });
+  if (auth) { var f = $(id).querySelector('input:not([type=checkbox])'); if (f) f.focus(); }
+}
+
+/* Show / hide password: every eye button, including ones added later (popups) */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.toggle-pass'); if (!b) return;
+  var p = $(b.dataset.for); if (!p) return;
+  var show = p.type === 'password';
+  p.type = show ? 'text' : 'password';
+  b.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+  b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+});
+/* adds an eye button to every password box inside a container that has none yet */
+function addEyes(box) {
+  box.querySelectorAll('input[type=password]').forEach(function (p) {
+    if (!p.id || box.querySelector('.toggle-pass[data-for="' + p.id + '"]')) return;
+    var w = p.parentNode;
+    if (!w.classList.contains('lp-input')) {
+      w = document.createElement('span'); w.className = 'eye-wrap';
+      p.parentNode.insertBefore(w, p); w.appendChild(p);
+    }
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'toggle-pass'; b.dataset.for = p.id;
+    b.setAttribute('aria-label', 'Show password');
+    b.innerHTML = '<i class="fa-regular fa-eye"></i>';
+    w.appendChild(b);
+  });
+}
+addEyes($('pwView')); addEyes($('otpView'));
+
+/* ════════════ BOOT ════════════ */
+(function boot() {
+  var t = stored();
+  if (!t) return showView('loginView');
+  S.token = t;
+  var lastSys = '';
+  try { lastSys = sessionStorage.getItem('vib_sys') || ''; } catch (e) {}
+  call('getHub', t).then(function (res) {
+    enterPortal(res.hub);
+    /* reopen the system that was open before the refresh */
+    var i = lastSys ? res.hub.systems.findIndex(function (s) { return s.systemId === lastSys; }) : -1;
+    if (i > -1 && res.hub.systems[i].openMode !== 'NEW_TAB') openSystem(i);
+  }).catch(function (err) {
+    /* never leave a blank page: any failure shows the login page */
+    if ($('authShell').classList.contains('hidden') && $('portalView').classList.contains('hidden')) {
+      store(null); S.token = null;
+      showView('loginView');
+      if (err && err.message) $('loginErr').textContent = err.message;
+    }
+  });
+})();
+
+/* ════════════ LOGIN / LOGOUT / PASSWORD ════════════ */
+$('loginForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var btn = $('loginBtn'), idle = '<i class="fa-solid fa-arrow-right"></i> Login';
+  $('loginErr').textContent = '';
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch spin"></i> Signing in';
+  S.remember = $('lgRemember').checked;
+  call('login', $('lgUser').value, $('lgPass').value).then(function (res) {
+    btn.disabled = false; btn.innerHTML = idle;
+    if (!res.ok) { $('loginErr').textContent = res.error; return; }
+    $('lgPass').value = '';
+    S.token = res.sessionToken; store(S.token);
+    if (res.mustChangePassword) showView('pwView'); else enterPortal(res.hub);
+  }).catch(function (err) {
+    btn.disabled = false; btn.innerHTML = idle;
+    $('loginErr').textContent = err.message;
+  });
+});
+
+/* Forgot password: Step 1 = send OTP, Step 2 = OTP + new password */
+var OT = { step: 1 };
+function otMode(step) {
+  OT.step = step;
+  $('otStep2').classList.toggle('hidden', step !== 2);
+  $('otResend').classList.toggle('hidden', step !== 2);
+  $('otUser').readOnly = step === 2;
+  $('otBtn').innerHTML = step === 1 ? '<i class="fa-solid fa-paper-plane"></i> Send OTP'
+    : '<i class="fa-solid fa-check"></i> Verify OTP &amp; Save Password';
+  $('otpSub').textContent = step === 1
+    ? 'Enter your username or email. We will send a 6-digit OTP to your registered email.'
+    : 'Enter the OTP from your email and choose a new password (at least 8 characters, letters and numbers).';
+}
+function otSend() {
+  var btn = $('otBtn');
+  $('otErr').textContent = ''; btn.disabled = true;
+  call('forgotSendOtp', $('otUser').value).then(function (r) {
+    btn.disabled = false;
+    if (!r.ok) { $('otErr').textContent = r.error; return; }
+    otMode(2); toast(r.msg); $('otCode').focus();
+  }).catch(function (err) { btn.disabled = false; $('otErr').textContent = err.message; });
+}
+$('forgotBtn').addEventListener('click', function () {
+  $('otErr').textContent = '';
+  $('otUser').value = $('lgUser').value;
+  ['otCode', 'otNew', 'otNew2'].forEach(function (i) { $(i).value = ''; });
+  otMode(1); showView('otpView');
+});
+$('otBack').addEventListener('click', function () { showView('loginView'); });
+$('otResend').addEventListener('click', otSend);
+$('otpForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (OT.step === 1) { otSend(); return; }
+  var code = $('otCode').value.trim(), p = $('otNew').value;
+  $('otErr').textContent = '';
+  if (!/^\d{6}$/.test(code)) { $('otErr').textContent = 'Enter the 6-digit OTP from your email.'; return; }
+  if (p !== $('otNew2').value) { $('otErr').textContent = 'New passwords do not match.'; return; }
+  var btn = $('otBtn'); btn.disabled = true;
+  call('forgotResetPassword', $('otUser').value, code, p).then(function (r) {
+    btn.disabled = false;
+    if (!r.ok) { $('otErr').textContent = r.error; return; }
+    ['otCode', 'otNew', 'otNew2'].forEach(function (i) { $(i).value = ''; });
+    $('lgUser').value = $('otUser').value; $('lgPass').value = '';
+    showView('loginView');
+    toast('Password changed. Sign in with your new password.');
+  }).catch(function (err) { btn.disabled = false; $('otErr').textContent = err.message; });
+});
+
+document.querySelectorAll('.social-btn').forEach(function (b) {
+  b.addEventListener('click', function () {
+    toast(b.dataset.provider + ' sign-in is not set up yet. Use your username and password.', true);
+  });
+});
+
+$('pwForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  $('fpErr').textContent = '';
+  if ($('fpNew').value !== $('fpNew2').value) { $('fpErr').textContent = 'New passwords do not match.'; return; }
+  var btn = $('fpBtn'); btn.disabled = true;
+  call('changeMyPassword', S.token, $('fpOld').value, $('fpNew').value).then(function (res) {
+    btn.disabled = false;
+    ['fpOld', 'fpNew', 'fpNew2'].forEach(function (i) { $(i).value = ''; });
+    S.token = res.sessionToken; store(S.token);
+    toast('Password saved.');
+    enterPortal(res.hub);
+  }).catch(function (err) { btn.disabled = false; $('fpErr').textContent = err.message; });
+});
+$('fpCancel').addEventListener('click', function () { doLogout(); });
+
+function doLogout() {
+  var t = S.token;
+  signOutLocal('');
+  if (t) google.script.run.logout(t);
+}
+function signOutLocal(msg) {
+  store(null);
+  S = { token: null, hub: null, current: null, admin: null, feats: [], remember: false };
+  $('moduleFrame').src = 'about:blank';
+  closeModal();
+  showView('loginView');
+  $('loginErr').textContent = msg || '';
+}
+$('logoutBtn').addEventListener('click', doLogout);
+
+$('pwBtn').addEventListener('click', function () {
+  openModal('Change password',
+    field('cpOld', 'Current password', '', 'password', 'autocomplete="current-password"') +
+    field('cpNew', 'New password', '', 'password', 'autocomplete="new-password"', 'At least 8 characters, with letters and numbers.') +
+    field('cpNew2', 'Confirm new password', '', 'password', 'autocomplete="new-password"'),
+    function () {
+      if (val('cpNew') !== val('cpNew2')) throw new Error('New passwords do not match.');
+      return call('changeMyPassword', S.token, val('cpOld'), val('cpNew')).then(function (res) {
+        S.token = res.sessionToken; store(S.token);
+        toast('Password changed.');
+      });
+    }, 'Change password');
+  addEyes($('modalBody'));
+});
+
+/* ════════════ PORTAL ════════════ */
+var HOME_NOTE  = 'Better Systems.<br>Stronger Teams.<br>Greater Together.';
+var ADMIN_NOTE = 'Manage<br>Users, Roles &amp; Access<br>for a Smarter<br>Workflow.';
+
+function enterPortal(hub) {
+  S.hub = hub; S.tileQ = '';
+  var u = hub.user;
+  showView('portalView');
+  $('whoName').textContent = u.fullName;
+  $('whoRole').textContent = u.isSuperAdmin ? 'Super Admin' : (u.designation || 'Team member');
+  $('whoAvatar').textContent = initials(u.fullName);
+  var hr = new Date().getHours();
+  $('greet').textContent = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + ', ' + u.fullName.split(' ')[0] + '!';
+  $('today').textContent = todayText();
+  $('bellDot').classList.toggle('hidden', !hub.systems.some(function (s) { return s.status === 'MAINTENANCE'; }));
+  $('topSearch').value = '';
+  renderStats(); renderSidebar(); renderTiles(); showHome();
+}
+
+function todayText() {
+  var d = new Date();
+  var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  return days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+function initials(n) {
+  var p = String(n || '').trim().split(/\s+/).filter(Boolean);
+  if (!p.length) return '?';
+  return (p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase();
+}
+
+function pill(text, cls) { return '<span class="pill ' + (cls || '') + '">' + esc(text) + '</span>'; }
+function roleClass(t) {
+  t = String(t || '').toUpperCase();
+  if (t.indexOf('SUPER') > -1) return 'r-super';
+  if (t.indexOf('ADMIN') > -1) return 'r-admin';
+  if (/\b(PC|TL|LEAD|COORDINATOR|MANAGER|HOD)\b/.test(t)) return 'r-lead';
+  if (/\b(DOER|STAFF|USER|EMPLOYEE)\b/.test(t)) return 'r-doer';
+  return 'r-other';
+}
+
+function renderStats() {
+  var list = S.hub.systems, n = list.length || 1;
+  $('stats').classList.toggle('hidden', !list.length);
+  var admin = list.filter(function (s) { return s.isAdmin; }).length;
+  var maint = list.filter(function (s) { return s.status === 'MAINTENANCE'; }).length;
+  var card = function (ic, val, label, c, pct) {
+    return '<div class="stat" style="--c:' + c + '"><span class="stat-ic"><i class="fa-solid ' + ic + '"></i></span>' +
+      '<div class="stat-body"><b>' + val + '</b><div class="stat-lbl">' + label + '</div>' +
+      '<div class="stat-bar"><i style="width:' + Math.round(pct) + '%"></i></div></div>' +
+      '<i class="fa-solid fa-chevron-right chev"></i></div>';
+  };
+  $('stats').innerHTML =
+    card('fa-table-cells-large', list.length, 'Systems you can open', '#0E7FC0', list.length ? 45 : 0) +
+    card('fa-layer-group', S.hub.categories.length, 'Categories', '#7C3AED', S.hub.categories.length ? 45 : 0) +
+    card('fa-user-gear', admin, 'Systems where you are admin', '#0E9F6E', admin / n * 100) +
+    card('fa-screwdriver-wrench', maint, 'Under maintenance', '#EA7A0C', maint / n * 100);
+}
+
+function renderSidebar() {
+  var chev = '<i class="fa-solid fa-chevron-right chev"></i>';
+  var h = '<button class="nav-item" data-nav="home"><span class="ic"><i class="fa-solid fa-house"></i></span><span class="lbl">Home</span></button>';
+  var lastCat = null;
+  S.hub.systems.forEach(function (s, i) {
+    if (s.category !== lastCat) { h += '<div class="nav-group">' + esc(s.category) + '</div>'; lastCat = s.category; }
+    h += '<button class="nav-item" data-sys="' + i + '"><span class="ic">' + esc(s.icon) + '</span><span class="lbl">' + esc(s.name) + '</span>' + chev + '</button>';
+  });
+  if (S.hub.user.isSuperAdmin) {
+    h += (S.hub.systems.length ? '<div class="nav-sep"></div>' : '<div class="nav-group">General</div>') +
+      '<button class="nav-item" data-nav="admin"><span class="ic"><i class="fa-solid fa-user-gear"></i></span><span class="lbl">Admin panel</span>' + chev + '</button>';
+  }
+  $('sideNav').innerHTML = h;
+  document.querySelectorAll('#sideNav .nav-item').forEach(function (b) {
+    var l = b.querySelector('.lbl'); if (l) b.title = l.textContent;
+  });
+}
+
+function title(s) { s = String(s || '').toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function renderTiles() {
+  var list = S.hub.systems, q = String(S.tileQ || '').toLowerCase();
+  if (!list.length) {
+    $('tiles').innerHTML = '<div class="empty"><i class="fa-solid fa-inbox"></i><b>No systems assigned yet</b><span>Ask your admin to give you access from the admin panel.</span></div>';
+    return;
+  }
+  var byCat = {}, found = 0;
+  list.forEach(function (s, i) {
+    if (q && (s.name + ' ' + s.description + ' ' + s.category).toLowerCase().indexOf(q) < 0) return;
+    (byCat[s.category] = byCat[s.category] || []).push(i); found++;
+  });
+  if (!found) {
+    $('tiles').innerHTML = '<div class="empty"><i class="fa-solid fa-magnifying-glass"></i><b>No systems match "' + esc(S.tileQ) + '"</b><span>Check the spelling or clear the search.</span></div>';
+    return;
+  }
+  var h = '';
+  S.hub.categories.forEach(function (c) {
+    if (!byCat[c]) return;
+    if (S.hub.categories.length > 1) h += '<div class="cat-title">' + esc(title(c)) + ' <em>' + byCat[c].length + '</em></div>';
+    h += '<div class="sys-list">' + byCat[c].map(function (i) {
+      var s = list[i];
+      var role = s.roleName || s.roleCode;
+      return '<div class="sys-card" data-sys="' + i + '" style="--c:' + esc(s.color) + '">' +
+        '<span class="sys-ic">' + esc(s.icon) + '</span>' +
+        '<div class="sys-body"><h3>' + esc(s.name) + '</h3><div class="sys-cat">' + esc(s.category) + '</div>' +
+        '<div class="sys-tags">' + pill(role, roleClass(role + ' ' + s.roleCode)) +
+        (s.status === 'MAINTENANCE' ? pill('Under maintenance', 'warn') : '') + '</div>' +
+        (s.description ? '<p class="sys-desc">' + esc(s.description) + '</p>' : '') + '</div>' +
+        '<button class="sys-open" data-sys="' + i + '">Open <i class="fa-solid fa-arrow-right"></i></button></div>';
+    }).join('') + '</div>';
+  });
+  $('tiles').innerHTML = h;
+}
+
+function setActive(sel) {
+  document.querySelectorAll('.nav-item').forEach(function (n) { n.classList.remove('active'); });
+  var el = document.querySelector('.nav-item' + sel);
+  if (el) el.classList.add('active');
+  $('sidebar').classList.remove('open');
+}
+function showMain(id) {
+  ['homeView', 'frameView', 'adminView'].forEach(function (v) { $(v).classList.toggle('hidden', v !== id); });
+  $('sideNote').innerHTML = id === 'adminView' ? ADMIN_NOTE : HOME_NOTE;
+  $('topSearch').placeholder = id === 'adminView' ? 'Search users, departments, systems...' : 'Search systems, modules...';
+  document.body.classList.toggle('in-frame', id === 'frameView');
+}
+function showHome() {
+  showMain('homeView'); setActive('[data-nav="home"]'); $('moduleFrame').src = 'about:blank';
+  try { sessionStorage.removeItem('vib_sys'); } catch (e) {}
+}
+
+/* Each open asks the server for a fresh one-time link */
+function openSystem(i, forceNewTab) {
+  var s = S.hub.systems[i];
+  if (!s) return;
+  var newTab = forceNewTab || s.openMode === 'NEW_TAB';
+  var win = newTab ? window.open('', '_blank') : null;
+  if (!newTab) {
+    S.current = i;
+    try { sessionStorage.setItem('vib_sys', s.systemId); } catch (e) {}
+    $('frameTitle').textContent = s.name;
+    $('frameIcon').textContent = s.icon;
+    $('frameLoading').classList.remove('hidden');
+    $('moduleFrame').src = 'about:blank';
+    showMain('frameView');
+    setActive('[data-sys="' + i + '"]');
+  }
+  call('openSystem', S.token, s.systemId).then(function (res) {
+    if (newTab) { if (win) win.location.href = res.url; else window.open(res.url, '_blank'); }
+    else $('moduleFrame').src = res.url;
+  }).catch(function (err) {
+    if (win) win.close();
+    if (!newTab) showHome();
+    fail(err);
+  });
+}
+
+$('moduleFrame').addEventListener('load', function () {
+  if (this.src && this.src !== 'about:blank') $('frameLoading').classList.add('hidden');
+});
+
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-sys],[data-nav]');
+  if (!t || !t.closest('#sidebar,#tiles')) return;
+  if (t.dataset.sys != null) openSystem(Number(t.dataset.sys));
+  else if (t.dataset.nav === 'home') showHome();
+  else if (t.dataset.nav === 'admin') openAdmin();
+});
+$('backBtn').addEventListener('click', showHome);
+$('reloadBtn').addEventListener('click', function () { if (S.current != null) openSystem(S.current); });
+
+/* Focus mode: hide the Control Center top bar + sidebar while a system is open */
+function setFocus(on) {
+  document.body.classList.toggle('cc-focus', on);
+  var b = $('focusBtn');
+  b.innerHTML = on ? '<i class="fa-solid fa-compress"></i>' : '<i class="fa-solid fa-expand"></i>';
+  b.title = on ? 'Show Control Center bars' : 'Hide Control Center bars';
+  b.setAttribute('aria-label', b.title);
+  try { localStorage.setItem('vib_focus', on ? '1' : ''); } catch (e) {}
+}
+$('focusBtn').addEventListener('click', function () { setFocus(!document.body.classList.contains('cc-focus')); });
+try { if (localStorage.getItem('vib_focus')) setFocus(true); } catch (e) {}
+$('newTabBtn').addEventListener('click', function () { if (S.current != null) openSystem(S.current, true); });
+function isMobileNav() { return window.matchMedia('(max-width: 860px)').matches; }
+$('menuBtn').addEventListener('click', function () { $('sidebar').classList.toggle('open'); });
+$('scrim').addEventListener('click', function () { $('sidebar').classList.remove('open'); });
+
+/* Top bar: user menu, bell, search */
+$('userChip').addEventListener('click', function (e) {
+  e.stopPropagation();
+  var m = $('userMenu'), open = m.classList.contains('hidden');
+  m.classList.toggle('hidden', !open);
+  this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  syncPin();
+});
+/* sidebar stays open while the user menu is open or the search box is in use */
+function syncPin() {
+  var keep = !$('userMenu').classList.contains('hidden') || document.activeElement === $('topSearch');
+  $('sidebar').classList.toggle('pin', keep);
+}
+$('topSearch').addEventListener('focus', syncPin);
+$('topSearch').addEventListener('blur', function () { setTimeout(syncPin, 0); });
+$('userMenu').addEventListener('click', function () { this.classList.add('hidden'); syncPin(); });
+document.addEventListener('click', function (e) {
+  if (!e.target.closest('#userMenu') && !e.target.closest('#userChip')) { $('userMenu').classList.add('hidden'); syncPin(); }
+  if (!e.target.closest('#rowMenu') && !e.target.closest('[data-act="more"]')) $('rowMenu').classList.add('hidden');
+});
+$('bellBtn').addEventListener('click', function () {
+  var m = (S.hub ? S.hub.systems : []).filter(function (s) { return s.status === 'MAINTENANCE'; });
+  toast(m.length ? m.map(function (s) { return s.name; }).join(', ') + ' is under maintenance.' : 'No new notifications.');
+});
+$('topSearch').addEventListener('input', function () {
+  var v = this.value;
+  if (!$('adminView').classList.contains('hidden')) {
+    showTab('users'); $('userSearch').value = v; uf().page = 1; renderUsers(); return;
+  }
+  S.tileQ = v.trim();
+  if ($('homeView').classList.contains('hidden')) showHome();
+  renderTiles();
+});
+/* ════════════ MODAL + FORM HELPERS ════════════ */
+var modalSaveFn = null;
+function openModal(t, html, onSave, saveLabel, hideCancel) {
+  $('modalTitle').textContent = t;
+  $('modalBody').innerHTML = html;
+  $('modalSave').textContent = saveLabel || 'Save';
+  $('modalSave').classList.toggle('hidden', !onSave);
+  $('modalCancel').textContent = onSave ? 'Cancel' : 'Close';
+  $('modalCancel').classList.toggle('hidden', !!hideCancel);
+  modalSaveFn = onSave;
+  $('overlay').classList.remove('hidden');
+  var first = $('modalBody').querySelector('input:not([readonly]),select');
+  if (first) first.focus();
+}
+function closeModal() { $('overlay').classList.add('hidden'); modalSaveFn = null; }
+$('modalClose').addEventListener('click', closeModal);
+$('modalCancel').addEventListener('click', closeModal);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('overlay').classList.contains('hidden')) closeModal(); });
+$('modalSave').addEventListener('click', function () {
+  if (!modalSaveFn) return;
+  var btn = this; btn.disabled = true;
+  Promise.resolve().then(modalSaveFn).then(function (keepOpen) {
+    btn.disabled = false;
+    if (keepOpen !== true) closeModal();
+  }).catch(function (err) { btn.disabled = false; fail(err); });
+});
+
+function field(id, label, value, type, extra, help) {
+  return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(value) + '" ' + (extra || '') + '>' +
+    (help ? '<div class="help">' + help + '</div>' : '') + '</div>';
+}
+function selectField(id, label, value, options) {
+  return '<div class="field"><label for="' + id + '">' + label + '</label>' + selectHtml(id, value, options) + '</div>';
+}
+/* options: ['A','B'] or [{v:'A', t:'Label'}] */
+function selectHtml(id, value, options, attrs) {
+  return '<select id="' + (id || '') + '" ' + (attrs || '') + '>' + options.map(function (o) {
+    var v = typeof o === 'object' ? o.v : o, t = typeof o === 'object' ? o.t : o;
+    return '<option value="' + esc(v) + '"' + (String(v) === String(value == null ? '' : value) ? ' selected' : '') + '>' + esc(t) + '</option>';
+  }).join('') + '</select>';
+}
+function checkField(id, label, checked) {
+  return '<label class="check"><input type="checkbox" id="' + id + '"' + (checked ? ' checked' : '') + '> ' + label + '</label>';
+}
+function val(id) { return $(id).value.trim(); }
+
+/* ════════════ ADMIN ════════════ */
+var PAGE_SIZE = 10;
+function uf() { return S.uf || (S.uf = { page: 1 }); }
+
+function openAdmin() {
+  showMain('adminView'); setActive('[data-nav="admin"]');
+  call('admin_getAll', S.token).then(function (res) { setAdmin(res.data); }).catch(fail);
+}
+function setAdmin(d) {
+  S.admin = d;
+  fillSelects(); renderUsers(); renderSummary(); renderAccess(); renderSystems(); renderRoles(); renderDepts(); loadFeatures();
+}
+function adminRun(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return call.apply(null, [fn, S.token].concat(args)).then(function (res) {
+    if (res && res.data) setAdmin(res.data);
+    return res;
+  });
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('active', x.dataset.tab === name); });
+  document.querySelectorAll('[data-pane]').forEach(function (p) { p.classList.toggle('hidden', p.dataset.pane !== name); });
+  $('admGrid').classList.toggle('full', name !== 'users');
+}
+document.querySelectorAll('.tab').forEach(function (t) {
+  t.addEventListener('click', function () { showTab(t.dataset.tab); });
+});
+document.querySelectorAll('[data-qa]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    if (b.dataset.qa === 'addUser') userForm(null); else showTab(b.dataset.qa);
+  });
+});
+
+function sysOptions(withAll, allLabel) {
+  var o = (S.admin.systems || []).map(function (s) { return { v: s.SYSTEM_ID, t: s.SYSTEM_NAME + ' (' + s.SYSTEM_ID + ')' }; });
+  return withAll ? [{ v: '', t: allLabel || 'All systems' }].concat(o) : o;
+}
+function fillSelects() {
+  var keep = function (id) { return $(id).value; };
+  var a = keep('accUser'), r = keep('roleSysFilter'), f = keep('featSys'), l = keep('logSys'), rf = keep('userRoleF'), df = keep('userDeptF');
+  $('accUser').outerHTML = selectHtml('accUser', a, (S.admin.users || []).map(function (u) { return { v: u.USER_ID, t: u.FULL_NAME + ' (' + u.USERNAME + ')' }; }));
+  $('roleSysFilter').outerHTML = selectHtml('roleSysFilter', r, sysOptions(true));
+  $('featSys').outerHTML = selectHtml('featSys', f, sysOptions(false));
+  $('logSys').outerHTML = selectHtml('logSys', l, sysOptions(true).concat([{ v: 'HUB', t: 'Control Center (HUB)' }]));
+  $('userRoleF').outerHTML = selectHtml('userRoleF', rf, [{ v: '', t: 'All Roles' }, { v: '__SUPER', t: 'Super Admin' }]
+    .concat(distinct(S.admin.roles || [], 'ROLE_NAME').map(function (x) { return { v: x, t: x }; })));
+  $('userDeptF').outerHTML = selectHtml('userDeptF', df, [{ v: '', t: 'All Departments' }]
+    .concat(distinct(S.admin.users || [], 'DEPARTMENT').map(function (x) { return { v: x, t: x }; })));
+  $('accUser').addEventListener('change', renderAccess);
+  $('roleSysFilter').addEventListener('change', renderRoles);
+  $('featSys').addEventListener('change', loadFeatures);
+  $('userRoleF').addEventListener('change', function () { uf().page = 1; renderUsers(); });
+  $('userDeptF').addEventListener('change', function () { uf().page = 1; renderUsers(); });
+}
+
+/* Active roles of a user across systems */
+function userRoles(uid) {
+  var roles = S.admin.roles || [];
+  return (S.admin.access || []).filter(function (a) { return a.USER_ID === uid && String(a.STATUS || 'ACTIVE').toUpperCase() === 'ACTIVE'; })
+    .map(function (a) { return roles.filter(function (r) { return r.ROLE_ID === a.ROLE_ID; })[0]; })
+    .filter(Boolean);
+}
+function loginCell(v) {
+  var p = String(v || '').split(' ');
+  return v ? '<div class="dt">' + esc(p[0]) + (p[1] ? '<small>' + esc(p[1]) + '</small>' : '') + '</div>' : '<span class="muted">Never</span>';
+}
+function isLocked(u) { return u.LOCKED_UNTIL && new Date(String(u.LOCKED_UNTIL).replace(' ', 'T')) > new Date(); }
+
+/* ── Users ── */
+function renderUsers() {
+  var f = uf();
+  var q = val('userSearch').toLowerCase(), rf = $('userRoleF').value, df = $('userDeptF').value;
+  var rows = (S.admin.users || []).filter(function (u) {
+    if (q && [u.USERNAME, u.FULL_NAME, u.DEPARTMENT, u.EMAIL, u.DESIGNATION, u.USER_ID].join(' ').toLowerCase().indexOf(q) < 0) return false;
+    if (df && u.DEPARTMENT !== df) return false;
+    if (rf === '__SUPER') return isT(u.IS_SUPER_ADMIN);
+    if (rf) return userRoles(u.USER_ID).some(function (r) { return r.ROLE_NAME === rf; });
+    return true;
+  });
+  var pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  if (f.page > pages) f.page = pages;
+  if (f.page < 1) f.page = 1;
+  var start = (f.page - 1) * PAGE_SIZE, view = rows.slice(start, start + PAGE_SIZE);
+
+  var h = '<tr><th>#</th><th>User</th><th>Username</th><th>Role</th><th>Department</th><th>Status</th><th>Last login</th><th style="text-align:right">Actions</th></tr>';
+  if (!view.length) h += '<tr><td colspan="8">No users match. Clear the filters or add a user.</td></tr>';
+  view.forEach(function (u, k) {
+    var st = String(u.STATUS || '').toUpperCase(), id = esc(u.USER_ID);
+    var rs = userRoles(u.USER_ID);
+    var role = isT(u.IS_SUPER_ADMIN) ? pill('Super Admin', 'r-super')
+      : rs.length ? pill(rs[0].ROLE_NAME, roleClass(rs[0].ROLE_NAME + ' ' + rs[0].ROLE_CODE)) + (rs.length > 1 ? ' <span class="muted">+' + (rs.length - 1) + '</span>' : '')
+      : '<span class="muted">No access</span>';
+    h += '<tr><td class="muted">' + (start + k + 1) + '</td>' +
+      '<td><div class="cell-main"><span class="avatar sm">' + esc(initials(u.FULL_NAME)) + '</span><div><b>' + esc(u.FULL_NAME) + '</b><small>' + esc(u.EMAIL || u.DESIGNATION || '—') + '</small></div></div></td>' +
+      '<td><div class="cell-main"><div><b>' + esc(u.USERNAME) + '</b><small>' + id + '</small></div></div></td>' +
+      '<td>' + role + '</td>' +
+      '<td>' + esc(u.DEPARTMENT || '—') + '</td>' +
+      '<td>' + pill(title(st), st === 'ACTIVE' ? 'on' : 'off') + (isLocked(u) ? ' ' + pill('Locked', 'warn') : '') + '</td>' +
+      '<td>' + loginCell(u.LAST_LOGIN) + '</td>' +
+      '<td><div class="actions">' +
+      '<button class="icon-btn sm" data-act="editUser" data-id="' + id + '" title="Edit user" aria-label="Edit user"><i class="fa-solid fa-pen"></i></button>' +
+      '<button class="icon-btn sm" data-act="more" data-id="' + id + '" title="More actions" aria-label="More actions"><i class="fa-solid fa-ellipsis-vertical"></i></button>' +
+      '</div></td></tr>';
+  });
+  $('usersTable').innerHTML = h;
+  $('userCount').textContent = rows.length ? 'Showing ' + (start + 1) + '–' + (start + view.length) + ' of ' + rows.length + ' users' : 'No users';
+
+  var p = '<button data-pg="' + (f.page - 1) + '"' + (f.page <= 1 ? ' disabled' : '') + ' aria-label="Previous page"><i class="fa-solid fa-chevron-left"></i></button>', last = 0;
+  for (var i = 1; i <= pages; i++) {
+    if (pages > 7 && i !== 1 && i !== pages && Math.abs(i - f.page) > 1) continue;
+    if (last && i - last > 1) p += '<span class="muted">…</span>';
+    p += '<button data-pg="' + i + '"' + (i === f.page ? ' class="on"' : '') + '>' + i + '</button>';
+    last = i;
+  }
+  p += '<button data-pg="' + (f.page + 1) + '"' + (f.page >= pages ? ' disabled' : '') + ' aria-label="Next page"><i class="fa-solid fa-chevron-right"></i></button>';
+  $('userPager').innerHTML = p;
+}
+$('userSearch').addEventListener('input', function () { uf().page = 1; renderUsers(); });
+$('userPager').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-pg]'); if (!b || b.disabled) return;
+  uf().page = Number(b.dataset.pg); renderUsers();
+});
+
+function renderSummary() {
+  var us = S.admin.users || [];
+  var act = us.filter(function (u) { return String(u.STATUS).toUpperCase() === 'ACTIVE'; }).length;
+  var sup = us.filter(function (u) { return isT(u.IS_SUPER_ADMIN); }).length;
+  var box = function (ic, n, label, c) { return '<div class="sum" style="--c:' + c + '"><i class="fa-solid ' + ic + '"></i><div><span>' + label + '</span><b>' + n + '</b></div></div>'; };
+  $('userSummary').innerHTML = box('fa-users', us.length, 'Total Users', '#2563EB') + box('fa-user-check', act, 'Active Users', '#0E9F6E') +
+    box('fa-user-xmark', us.length - act, 'Inactive Users', '#E11D48') + box('fa-crown', sup, 'Super Admins', '#7C3AED');
+}
+
+/* ── Departments (read from users) ── */
+function renderDepts() {
+  var map = {};
+  (S.admin.users || []).forEach(function (u) {
+    var d = u.DEPARTMENT || '';
+    var m = map[d] || (map[d] = { n: 0, a: 0, des: {} });
+    m.n++;
+    if (String(u.STATUS).toUpperCase() === 'ACTIVE') m.a++;
+    if (u.DESIGNATION) m.des[u.DESIGNATION] = 1;
+  });
+  var keys = Object.keys(map).sort();
+  var h = '<tr><th>Department</th><th>Users</th><th>Active</th><th>Designations</th><th style="text-align:right">Actions</th></tr>';
+  if (!keys.length) h += '<tr><td colspan="5">No departments yet. Add a user with a department.</td></tr>';
+  keys.forEach(function (d) {
+    var m = map[d];
+    h += '<tr><td><div class="cell-main"><span class="cell-ic" style="--c:#0E6A86"><i class="fa-solid fa-building"></i></span><b>' + esc(d || 'No department') + '</b></div></td>' +
+      '<td>' + m.n + '</td><td>' + m.a + '</td><td class="muted">' + esc(Object.keys(m.des).join(', ') || '—') + '</td>' +
+      '<td><div class="actions">' + (d ? '<button class="btn btn-ghost btn-sm" data-dept="' + esc(d) + '"><i class="fa-solid fa-users"></i> View users</button>' : '') + '</div></td></tr>';
+  });
+  $('deptTable').innerHTML = h;
+}
+$('deptTable').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-dept]'); if (!b) return;
+  showTab('users'); $('userDeptF').value = b.dataset.dept; uf().page = 1; renderUsers();
+});
+
+/* ── Row "more" menu ── */
+function openRowMenu(btn, id) {
+  var u = findUser(id); if (!u) return;
+  var it = function (act, ic, label, cls) {
+    return '<button type="button" data-act="' + act + '" data-id="' + esc(id) + '"' + (cls ? ' class="' + cls + '"' : '') + '><i class="fa-solid ' + ic + '"></i> ' + label + '</button>';
+  };
+  var m = $('rowMenu');
+  m.innerHTML = it('accessUser', 'fa-user-shield', 'Manage access') + it('resetPw', 'fa-key', 'Reset password') +
+    (isLocked(u) ? it('unlock', 'fa-lock-open', 'Unlock account') : '') +
+    '<hr>' + it('delUser', 'fa-trash', 'Delete user', 'danger');
+  m.classList.remove('hidden');
+  var r = btn.getBoundingClientRect(), mh = m.offsetHeight, mw = m.offsetWidth;
+  var top = r.bottom + 6;
+  if (top + mh > window.innerHeight - 8) top = r.top - mh - 6;
+  m.style.top = Math.max(8, top) + 'px';
+  m.style.left = Math.max(8, r.right - mw) + 'px';
+  m.style.right = 'auto';
+}
+$('adminView').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-act]'); if (!b) return;
+  if (b.dataset.act === 'more') { openRowMenu(b, b.dataset.id); return; }
+  $('rowMenu').classList.add('hidden');
+});
+
+function distinct(list, key) { var o = {}; list.forEach(function (r) { if (r[key]) o[r[key]] = 1; }); return Object.keys(o).sort(); }
+
+function adminReady() {
+  if (S.admin) return true;
+  toast('Admin data is still loading. Please try again in a moment.', true);
+  return false;
+}
+
+function userForm(u) {
+  if (!adminReady()) return;
+  var isNew = !u; u = u || { STATUS: 'ACTIVE' };
+  var depts = distinct(S.admin.users, 'DEPARTMENT'), desig = distinct(S.admin.users, 'DESIGNATION');
+  openModal(isNew ? 'Add user' : 'Edit user ' + u.USER_ID,
+    '<div class="grid2">' + field('uName', 'Username', u.USERNAME, 'text', 'autocomplete="off"', 'Small letters, numbers, dot, dash.') +
+    field('uEmail', 'Email (optional)', u.EMAIL, 'email') + '</div>' +
+    field('uFull', 'Full name', u.FULL_NAME) +
+    '<div class="grid2">' + field('uMobile', 'Mobile', u.MOBILE, 'tel') + selectField('uStatus', 'Status', u.STATUS, ['ACTIVE', 'INACTIVE', 'SUSPENDED']) + '</div>' +
+    '<div class="grid2">' + field('uDept', 'Department', u.DEPARTMENT, 'text', 'list="deptList"') + field('uDesig', 'Designation', u.DESIGNATION, 'text', 'list="desigList"') + '</div>' +
+    (isNew ? field('uPass', 'Password', '', 'text', 'autocomplete="off"', 'At least 8 characters, with letters and numbers. Saved in the PASSWORD column of AUTH_USERS.') : '') +
+    field('uRem', 'Remarks', u.REMARKS) +
+    checkField('uSuper', 'Super Admin (full control of the Control Center)', isT(u.IS_SUPER_ADMIN)) +
+    '<datalist id="deptList">' + depts.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>' +
+    '<datalist id="desigList">' + desig.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>',
+    function () {
+      return adminRun('admin_saveUser', {
+        USER_ID: isNew ? '' : u.USER_ID, USERNAME: val('uName'), EMAIL: val('uEmail'), FULL_NAME: val('uFull'),
+        MOBILE: val('uMobile'), STATUS: val('uStatus'), DEPARTMENT: val('uDept'), DESIGNATION: val('uDesig'),
+        REMARKS: val('uRem'), IS_SUPER_ADMIN: $('uSuper').checked, PASSWORD: isNew ? val('uPass') : ''
+      }).then(function () { toast(isNew ? 'User added.' : 'User saved.'); });
+    }, isNew ? 'Add user' : 'Save changes');
+}
+$('addUserBtn').addEventListener('click', function () { userForm(null); });
+
+function findUser(id) { return (S.admin.users || []).filter(function (u) { return u.USER_ID === id; })[0]; }
+
+/* ── User access ── */
+function renderAccess() {
+  var uid = $('accUser').value;
+  var systems = S.admin.systems || [];
+  if (!uid || !systems.length) { $('accessTable').innerHTML = '<tr><td colspan="5">Add users and systems first.</td></tr>'; return; }
+  var h = '<tr><th>System</th><th>Role</th><th>Status</th><th>Valid from</th><th>Valid to</th></tr>';
+  systems.forEach(function (s) {
+    var a = (S.admin.access || []).filter(function (x) { return x.USER_ID === uid && x.SYSTEM_ID === s.SYSTEM_ID; })[0] || {};
+    var roles = [{ v: '', t: 'No access' }].concat((S.admin.roles || []).filter(function (r) { return r.SYSTEM_ID === s.SYSTEM_ID; })
+      .map(function (r) { return { v: r.ROLE_ID, t: r.ROLE_NAME + ' (' + r.ROLE_CODE + ')' }; }));
+    h += '<tr data-sysrow="' + esc(s.SYSTEM_ID) + '"><td><div class="cell-main"><span class="cell-ic" style="--c:' + esc(s.COLOR || '#4B3FA8') + '">' + esc(s.ICON) + '</span><b>' + esc(s.SYSTEM_NAME) + '</b></div></td>' +
+      '<td>' + selectHtml('', a.ROLE_ID || '', roles, 'data-k="ROLE_ID"') + '</td>' +
+      '<td>' + selectHtml('', String(a.STATUS || 'ACTIVE').toUpperCase(), ['ACTIVE', 'INACTIVE'], 'data-k="STATUS"') + '</td>' +
+      '<td><input type="date" data-k="VALID_FROM" value="' + esc(a.VALID_FROM) + '"></td>' +
+      '<td><input type="date" data-k="VALID_TO" value="' + esc(a.VALID_TO) + '"></td></tr>';
+  });
+  $('accessTable').innerHTML = h;
+}
+$('saveAccessBtn').addEventListener('click', function () {
+  var uid = $('accUser').value; if (!uid) return;
+  var list = [];
+  $('accessTable').querySelectorAll('tr[data-sysrow]').forEach(function (tr) {
+    var o = { SYSTEM_ID: tr.dataset.sysrow };
+    tr.querySelectorAll('[data-k]').forEach(function (el) { o[el.dataset.k] = el.value; });
+    list.push(o);
+  });
+  var btn = this; btn.disabled = true;
+  adminRun('admin_setUserAccess', uid, list).then(function () { btn.disabled = false; $('accUser').value = uid; renderAccess(); toast('Access saved.'); })
+    .catch(function (err) { btn.disabled = false; fail(err); });
+});
+
+/* ── Systems ── */
+function renderSystems() {
+  var h = '<tr><th>#</th><th>System</th><th>Category</th><th>Opens</th><th>Status</th><th>URL</th><th style="text-align:right">Actions</th></tr>';
+  var rows = (S.admin.systems || []).slice().sort(function (a, b) { return (Number(a.SORT_ORDER) || 999) - (Number(b.SORT_ORDER) || 999); });
+  if (!rows.length) h += '<tr><td colspan="7">No systems yet. Add the first one with its web app URL.</td></tr>';
+  var set = function (ok) { return ok ? '<span class="pill on">Set</span>' : '<span class="pill off">Missing</span>'; };
+  rows.forEach(function (s) {
+    var st = String(s.STATUS || '').toUpperCase();
+    var hasKey = S.admin.systemKeys && S.admin.systemKeys[s.SYSTEM_ID];
+    var id = esc(s.SYSTEM_ID);
+    h += '<tr><td class="muted">' + esc(s.SORT_ORDER) + '</td>' +
+      '<td><div class="cell-main"><span class="cell-ic" style="--c:' + esc(s.COLOR || '#4B3FA8') + '">' + esc(s.ICON) + '</span><div><b>' + esc(s.SYSTEM_NAME) + '</b><small>' + id + '</small></div></div></td>' +
+      '<td>' + esc(title(s.CATEGORY)) + '</td>' +
+      '<td>' + (s.OPEN_MODE === 'NEW_TAB' ? 'New tab' : 'Inside portal') + '</td>' +
+      '<td><span class="pill ' + (st === 'ACTIVE' ? 'on' : st === 'MAINTENANCE' ? 'warn' : 'off') + '">' + esc(title(st)) + '</span></td>' +
+      '<td>' + set(s.WEBAPP_URL) + '</td>' +
+      '<td><div class="actions">' +
+      '<button class="btn btn-ghost btn-sm" data-act="editSys" data-id="' + id + '"><i class="fa-solid fa-pen"></i> Edit</button>' +
+      '<button class="icon-btn sm danger" data-act="delSys" data-id="' + id + '" title="Delete system" aria-label="Delete system"><i class="fa-solid fa-trash"></i></button>' +
+      '</div></td></tr>';
+  });
+  $('systemsTable').innerHTML = h;
+}
+
+function systemForm(s) {
+  if (!adminReady()) return;
+  var isNew = !s; s = s || { STATUS: 'ACTIVE', OPEN_MODE: 'IFRAME', COLOR: '#4B3FA8', ICON: '🔧', SORT_ORDER: (S.admin.systems.length + 1), CATEGORY: 'GENERAL' };
+  openModal(isNew ? 'Add system' : 'Edit system',
+    '<div class="grid2">' + field('sId', 'System ID', s.SYSTEM_ID, 'text', isNew ? 'placeholder="DELEGATION"' : 'readonly', 'Capital letters, numbers and _ only.') +
+    field('sName', 'System name', s.SYSTEM_NAME) + '</div>' +
+    field('sDesc', 'Description', s.DESCRIPTION) +
+    field('sUrl', 'Web app URL', s.WEBAPP_URL, 'url', 'placeholder="https://script.google.com/macros/s/.../exec"') +
+    '<div class="grid2">' + field('sIcon', 'Icon (emoji)', s.ICON) + field('sColor', 'Card color', s.COLOR, 'color') + '</div>' +
+    '<div class="grid2">' + field('sCat', 'Category', s.CATEGORY) + field('sSort', 'Order', s.SORT_ORDER, 'number') + '</div>' +
+    '<div class="grid2">' + selectField('sMode', 'Open as', s.OPEN_MODE, [{ v: 'IFRAME', t: 'Inside portal' }, { v: 'NEW_TAB', t: 'New tab' }]) +
+    selectField('sStatus', 'Status', String(s.STATUS).toUpperCase(), ['ACTIVE', 'MAINTENANCE', 'HIDDEN']) + '</div>' +
+    field('sMsg', 'Maintenance message', s.MAINTENANCE_MSG, 'text', '', 'Shown to users while status is Maintenance.') +
+    field('sRem', 'Remarks', s.REMARKS),
+    function () {
+      return adminRun('admin_saveSystem', {
+        SYSTEM_ID: val('sId'), SYSTEM_NAME: val('sName'), DESCRIPTION: val('sDesc'), WEBAPP_URL: val('sUrl'),
+        ICON: val('sIcon'), COLOR: val('sColor'), CATEGORY: val('sCat'), SORT_ORDER: val('sSort'),
+        OPEN_MODE: val('sMode'), STATUS: val('sStatus'), MAINTENANCE_MSG: val('sMsg'), REMARKS: val('sRem')
+      }, isNew).then(function () { toast(isNew ? 'System added.' : 'System saved.'); });
+    }, isNew ? 'Add system' : 'Save changes');
+}
+$('addSystemBtn').addEventListener('click', function () { systemForm(null); });
+
+function showApiKey(id) {
+  var hasKey = S.admin.systemKeys && S.admin.systemKeys[id];
+  if (hasKey && !confirm('Create a new API key for ' + id + '? The current key stops working immediately.')) return;
+  adminRun('admin_generateApiKey', id).then(function (res) {
+    var key = res.result.apiKey;
+    openModal('API key for ' + id,
+      '<p class="hint">Copy this key now. It is shown only once. In the ' + esc(id) + ' Apps Script project, open Project Settings, then Script properties, and save it as HUB_API_KEY.</p>' +
+      '<div class="mono" id="apiKeyBox">' + esc(key) + '</div>' +
+      '<button class="btn btn-ghost" id="copyKey" style="margin-top:12px"><i class="fa-regular fa-copy"></i> Copy key</button>', null);
+    $('copyKey').addEventListener('click', function () {
+      var r = document.createRange(); r.selectNodeContents($('apiKeyBox'));
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      try { document.execCommand('copy'); toast('Key copied.'); } catch (e) { toast('Select the key and copy it.', true); }
+    });
+  }).catch(fail);
+}
+
+/* ── Roles ── */
+function renderRoles() {
+  var f = $('roleSysFilter').value;
+  var rows = (S.admin.roles || []).filter(function (r) { return !f || r.SYSTEM_ID === f; });
+  var h = '<tr><th>Role ID</th><th>System</th><th>Code</th><th>Name</th><th>System admin</th><th>Status</th><th>Users</th><th style="text-align:right">Actions</th></tr>';
+  if (!rows.length) h += '<tr><td colspan="8">No roles yet. Add roles such as ADMIN, PC and STAFF for each system.</td></tr>';
+  rows.forEach(function (r) {
+    var n = (S.admin.access || []).filter(function (a) { return a.ROLE_ID === r.ROLE_ID; }).length;
+    var st = String(r.STATUS || 'ACTIVE').toUpperCase();
+    h += '<tr><td><b>' + esc(r.ROLE_ID) + '</b></td><td>' + esc(r.SYSTEM_ID) + '</td><td><span class="pill">' + esc(r.ROLE_CODE) + '</span></td><td>' + esc(r.ROLE_NAME) + '</td>' +
+      '<td>' + (isT(r.IS_SYSTEM_ADMIN) ? '<span class="pill brand">Yes</span>' : '<span class="muted">No</span>') + '</td><td><span class="pill ' + (st === 'ACTIVE' ? 'on' : 'off') + '">' + esc(title(st)) + '</span></td><td>' + n + '</td>' +
+      '<td><div class="actions"><button class="btn btn-ghost btn-sm" data-act="editRole" data-id="' + esc(r.ROLE_ID) + '"><i class="fa-solid fa-pen"></i> Edit</button>' +
+      '<button class="icon-btn sm danger" data-act="delRole" data-id="' + esc(r.ROLE_ID) + '" title="Delete role" aria-label="Delete role"><i class="fa-solid fa-trash"></i></button></div></td></tr>';
+  });
+  $('rolesTable').innerHTML = h;
+}
+
+function roleForm(r) {
+  if (!adminReady()) return;
+  var isNew = !r; r = r || { SYSTEM_ID: $('roleSysFilter').value, STATUS: 'ACTIVE' };
+  if (isNew && !S.admin.systems.length) { toast('Add a system first.', true); return; }
+  openModal(isNew ? 'Add role' : 'Edit role ' + r.ROLE_ID,
+    (isNew ? selectField('rSys', 'System', r.SYSTEM_ID, sysOptions(false)) +
+      field('rCode', 'Role code', '', 'text', 'placeholder="PC"', 'Capital letters, numbers and _ only. Used in Allowed roles.')
+      : '<p class="hint">System ' + esc(r.SYSTEM_ID) + ', code ' + esc(r.ROLE_CODE) + '. The code cannot be changed.</p>') +
+    field('rName', 'Role name', r.ROLE_NAME, 'text', 'placeholder="Process Coordinator"') +
+    selectField('rStatus', 'Status', String(r.STATUS).toUpperCase(), ['ACTIVE', 'INACTIVE']) +
+    field('rRem', 'Remarks', r.REMARKS) +
+    checkField('rAdmin', 'System admin (gets every feature of this system)', isT(r.IS_SYSTEM_ADMIN)),
+    function () {
+      var o = { ROLE_NAME: val('rName'), STATUS: val('rStatus'), REMARKS: val('rRem'), IS_SYSTEM_ADMIN: $('rAdmin').checked };
+      if (isNew) { o.SYSTEM_ID = val('rSys'); o.ROLE_CODE = val('rCode'); } else o.ROLE_ID = r.ROLE_ID;
+      return adminRun('admin_saveRole', o, isNew).then(function () { toast(isNew ? 'Role added.' : 'Role saved.'); });
+    }, isNew ? 'Add role' : 'Save changes');
+}
+$('addRoleBtn').addEventListener('click', function () { roleForm(null); });
+
+/* ── Features ── */
+function loadFeatures() {
+  var sys = $('featSys').value;
+  S.feats = (S.admin.features || []).filter(function (f) { return f.SYSTEM_ID === sys; })
+    .map(function (f) { return { FEATURE_KEY: f.FEATURE_KEY, FEATURE_LABEL: f.FEATURE_LABEL, ALLOWED_ROLES: f.ALLOWED_ROLES, REMARKS: f.REMARKS }; });
+  renderFeatures();
+}
+function renderFeatures() {
+  var sys = $('featSys').value;
+  if (!sys) { $('featTable').innerHTML = '<tr><td colspan="5">Add a system first.</td></tr>'; return; }
+  var codes = (S.admin.roles || []).filter(function (r) { return r.SYSTEM_ID === sys; }).map(function (r) { return r.ROLE_CODE; }).join(', ');
+  var h = '<tr><th>Feature key</th><th>Label</th><th>Allowed roles <span style="font-weight:500;text-transform:none;letter-spacing:0">(codes: ' + esc(codes || 'none yet') + ')</span></th><th>Remarks</th><th></th></tr>';
+  if (!S.feats.length) h += '<tr><td colspan="5">No features yet. Add one, then save.</td></tr>';
+  S.feats.forEach(function (f, i) {
+    h += '<tr><td><input data-f="' + i + '" data-k="FEATURE_KEY" value="' + esc(f.FEATURE_KEY) + '" placeholder="task_create"></td>' +
+      '<td><input data-f="' + i + '" data-k="FEATURE_LABEL" value="' + esc(f.FEATURE_LABEL) + '" placeholder="Create task"></td>' +
+      '<td><input data-f="' + i + '" data-k="ALLOWED_ROLES" value="' + esc(f.ALLOWED_ROLES) + '" placeholder="PC,STAFF or ALL"></td>' +
+      '<td><input data-f="' + i + '" data-k="REMARKS" value="' + esc(f.REMARKS) + '"></td>' +
+      '<td><div class="actions"><button class="icon-btn sm danger" data-act="delFeat" data-id="' + i + '" title="Remove feature" aria-label="Remove feature"><i class="fa-solid fa-trash"></i></button></div></td></tr>';
+  });
+  $('featTable').innerHTML = h;
+}
+$('featTable').addEventListener('input', function (e) { var el = e.target; if (el.dataset.f != null) S.feats[Number(el.dataset.f)][el.dataset.k] = el.value; });
+$('addFeatBtn').addEventListener('click', function () {
+  S.feats.push({ FEATURE_KEY: '', FEATURE_LABEL: '', ALLOWED_ROLES: '', REMARKS: '' }); renderFeatures();
+  var ins = $('featTable').querySelectorAll('input'); if (ins.length) ins[ins.length - 4].focus();
+});
+$('saveFeatBtn').addEventListener('click', function () {
+  var sys = $('featSys').value; if (!sys) return;
+  var btn = this; btn.disabled = true;
+  var list = S.feats.filter(function (f) { return String(f.FEATURE_KEY).trim(); });
+  adminRun('admin_saveFeatures', sys, list).then(function () { btn.disabled = false; $('featSys').value = sys; loadFeatures(); toast('Features saved.'); })
+    .catch(function (err) { btn.disabled = false; fail(err); });
+});
+
+/* ── Logs ── */
+$('logLoad').addEventListener('click', function () {
+  $('logTable').innerHTML = '<tr><td colspan="6"><i class="fa-solid fa-circle-notch spin"></i> Loading</td></tr>';
+  call('admin_getLogs', S.token, { q: val('logQ'), systemId: $('logSys').value, result: $('logRes').value, limit: 300 }).then(function (res) {
+    var h = '<tr><th>Time</th><th>User</th><th>System</th><th>Action</th><th>Detail</th><th>Result</th></tr>';
+    if (!res.rows.length) h += '<tr><td colspan="6">No log entries match these filters.</td></tr>';
+    res.rows.forEach(function (r) {
+      var c = r.result === 'OK' ? 'on' : r.result === 'BLOCKED' ? 'warn' : 'off';
+      h += '<tr><td class="muted" style="white-space:nowrap">' + esc(r.ts) + '</td><td><b>' + esc(r.username || r.userId) + '</b></td><td>' + esc(r.systemId) + '</td><td>' + esc(r.action) +
+        '</td><td>' + esc(r.detail) + '</td><td><span class="pill ' + c + '">' + esc(r.result) + '</span></td></tr>';
+    });
+    $('logTable').innerHTML = h;
+  }).catch(fail);
+});
+
+/* ── Table action buttons ── */
+$('adminView').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-act]'); if (!b) return;
+  var id = b.dataset.id, act = b.dataset.act;
+
+  if (act === 'editUser') userForm(findUser(id));
+  if (act === 'accessUser') {
+    document.querySelector('.tab[data-tab="access"]').click();
+    $('accUser').value = id; renderAccess();
+  }
+  if (act === 'resetPw') {
+    var u = findUser(id);
+    openModal('Reset password for ' + u.FULL_NAME,
+      field('rpNew', 'New password', '', 'text', 'autocomplete="off"', 'Saved in the PASSWORD column of AUTH_USERS. The user signs in with it from now on.'),
+      function () { return adminRun('admin_resetPassword', id, val('rpNew')).then(function () { toast('Password reset.'); }); }, 'Reset password');
+  }
+  if (act === 'unlock') adminRun('admin_unlockUser', id).then(function () { toast('Account unlocked.'); }).catch(fail);
+  if (act === 'forceLogout' && confirm('Sign this user out of every open session?'))
+    adminRun('admin_forceLogout', id).then(function () { toast('User signed out everywhere.'); }).catch(fail);
+  if (act === 'delUser' && confirm('Delete user ' + id + ' and all their access? This cannot be undone.'))
+    adminRun('admin_deleteUser', id).then(function () { toast('User deleted.'); }).catch(fail);
+
+  if (act === 'editSys') systemForm((S.admin.systems || []).filter(function (s) { return s.SYSTEM_ID === id; })[0]);
+  if (act === 'apiKey') showApiKey(id);
+  if (act === 'delSys' && confirm('Delete system ' + id + '? Its roles, user access and features are deleted too.'))
+    adminRun('admin_deleteSystem', id).then(function () { toast('System deleted.'); }).catch(fail);
+
+  if (act === 'editRole') roleForm((S.admin.roles || []).filter(function (r) { return r.ROLE_ID === id; })[0]);
+  if (act === 'delRole' && confirm('Delete role ' + id + '?'))
+    adminRun('admin_deleteRole', id).then(function () { toast('Role deleted.'); }).catch(fail);
+
+  if (act === 'delFeat') { S.feats.splice(Number(id), 1); renderFeatures(); }
+});
+</script>
+</body>
+</html>
