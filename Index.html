@@ -485,9 +485,22 @@
   .eye-wrap input{padding-right:44px !important}
   .eye-wrap .toggle-pass{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:8px;background:none;color:#5B6B85}
   .eye-wrap .toggle-pass:hover{background:#F1F5FB}
+
+  /* skeleton loading */
+  .skel{display:block;width:100%;text-align:left}
+  .sk{display:block;height:14px;margin:12px 0;border-radius:8px;background:linear-gradient(90deg,#e6e9f1 25%,#f4f5f9 37%,#e6e9f1 63%);background-size:400% 100%;animation:sk 1.3s ease infinite}
+  .sk.h{height:22px;width:38%;margin-bottom:18px}
+  .sk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+  .sk-cards .sk{height:64px;border-radius:12px;margin:0}
+  @keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+  @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+  .frame-loading .skel{max-width:900px;padding:0 28px}
+  #bootView{padding:28px;max-width:1100px;margin:0 auto}
 </style>
 </head>
 <body>
+
+<div id="bootView" class="hidden"><div class="skel" role="status" aria-label="Loading"><span class="sk h"></span><div class="sk-cards"><span class="sk"></span><span class="sk"></span><span class="sk"></span></div><span class="sk" style="width:100%"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:97%"></span><span class="sk" style="width:85%"></span><span class="sk" style="width:94%"></span><span class="sk" style="width:70%"></span></div></div>
 
 <!-- ═══════════ LOGIN + FIRST PASSWORD CHANGE ═══════════ -->
 <section id="authShell" class="lp hidden">
@@ -754,7 +767,7 @@
           <button class="icon-btn sm" id="newTabBtn" title="Open in new tab" aria-label="Open in new tab"><i class="fa-solid fa-up-right-from-square"></i></button>
         </div>
         <div class="frame-wrap">
-          <div class="frame-loading" id="frameLoading"><i class="fa-solid fa-circle-notch spin"></i> Opening system</div>
+          <div class="frame-loading" id="frameLoading"><div class="skel" role="status" aria-label="Loading"><span class="sk h"></span><div class="sk-cards"><span class="sk"></span><span class="sk"></span><span class="sk"></span></div><span class="sk" style="width:100%"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:97%"></span><span class="sk" style="width:85%"></span><span class="sk" style="width:94%"></span><span class="sk" style="width:70%"></span></div></div>
           <iframe id="moduleFrame" title="System" allow="clipboard-write; geolocation *; camera *"></iframe>
         </div>
       </div>
@@ -1031,6 +1044,16 @@ function toast(msg, bad) {
 }
 
 /* google.script.run → Promise, with session handling */
+/* placeholder rows while a table loads */
+function skelRows(cols) {
+  var h = '';
+  for (var i = 0; i < 6; i++) {
+    h += '<tr>';
+    for (var c = 0; c < cols; c++) h += '<td><span class="sk" style="width:' + (55 + (i * 17 + c * 23) % 45) + '%"></span></td>';
+    h += '</tr>';
+  }
+  return h;
+}
 function call(fn) {
   var args = Array.prototype.slice.call(arguments, 1);
   return new Promise(function (resolve, reject) {
@@ -1046,6 +1069,7 @@ function call(fn) {
 function fail(err) { if (err && err.message) toast(err.message, true); }
 
 function showView(id) {
+  $('bootView').classList.add('hidden');
   var auth = id !== 'portalView';
   $('authShell').classList.toggle('hidden', !auth);
   $('portalView').classList.toggle('hidden', auth);
@@ -1085,6 +1109,7 @@ addEyes($('pwView')); addEyes($('otpView'));
   var t = stored();
   if (!t) return showView('loginView');
   S.token = t;
+  $('bootView').classList.remove('hidden');
   var lastSys = '';
   try { lastSys = sessionStorage.getItem('vib_sys') || ''; } catch (e) {}
   call('getHub', t).then(function (res) {
@@ -1225,6 +1250,7 @@ var HOME_NOTE  = 'Better Systems.<br>Stronger Teams.<br>Greater Together.';
 var ADMIN_NOTE = 'Manage<br>Users, Roles &amp; Access<br>for a Smarter<br>Workflow.';
 
 function enterPortal(hub) {
+  $('bootView').classList.add('hidden');
   S.hub = hub; S.tileQ = '';
   var u = hub.user;
   showView('portalView');
@@ -1514,6 +1540,10 @@ function comboBind(id, options, onPick) {
     if (list.classList.contains('hidden')) { input.focus(); open(true); } else close();
   });
 }
+function dateField(id, label, value) {
+  var picker = !value || /^\d{4}-\d{2}-\d{2}$/.test(value);
+  return field(id, label, value, picker ? 'date' : 'text');
+}
 function selectField(id, label, value, options) {
   return '<div class="field"><label for="' + id + '">' + label + '</label>' + selectHtml(id, value, options) + '</div>';
 }
@@ -1529,12 +1559,30 @@ function checkField(id, label, checked) {
 }
 function val(id) { return $(id).value.trim(); }
 
+var NEW_PASSWORD_IDS = ['ePass', 'dPass', 'uPass', 'rpNew', 'cpNew', 'cpNew2', 'fpNew', 'fpNew2', 'otNew', 'otNew2'];
+document.addEventListener('input', function (e) {
+  var box = e.target;
+  if (NEW_PASSWORD_IDS.indexOf(box.id) < 0) return;
+  var wrap = box.closest('.field, .lp-input'), note = $(box.id + 'Count');
+  if (!wrap) return;
+  if (!note) {
+    note = document.createElement('div');
+    note.id = box.id + 'Count';
+    note.style.cssText = 'font-size:12px;margin:4px 0;font-weight:600';
+    wrap.parentNode.insertBefore(note, wrap.nextSibling);
+  }
+  var p = box.value.trim(), ok = p.length >= 8 && /[A-Za-z]/.test(p) && /\d/.test(p);
+  note.textContent = !p ? '' : (ok ? 'Password length and characters are OK.' : p.length + ' of at least 8 characters, with letters and numbers.');
+  note.style.color = ok ? '#1c7c4a' : '#c0392b';
+});
+
 /* ════════════ ADMIN ════════════ */
 var PAGE_SIZE = 10;
 function uf() { return S.uf || (S.uf = { page: 1 }); }
 
 function openAdmin() {
   showMain('adminView'); setActive('[data-nav="admin"]');
+  if (!S.admin) ['usersTable', 'accessTable', 'rolesTable', 'systemsTable', 'deptTable'].forEach(function (id) { $(id).innerHTML = skelRows(5); });
   call('admin_getAll', S.token).then(function (res) { setAdmin(res.data); }).catch(fail);
 }
 function setAdmin(d) {
@@ -1566,8 +1614,18 @@ function renderEmployees() {
   $('empTable').innerHTML = h;
 }
 function loadEmployees() {
-  $('empTable').innerHTML = '<tr><td>Loading employees...</td></tr>';
+  $('empTable').innerHTML = skelRows(7);
   call('emp_list', S.token).then(function (res) { S.emps = res.employees; renderEmployees(); }).catch(fail);
+}
+/** Asks the browser for the current position; the note shows the accuracy or why it failed. */
+function fetchHere(note, done) {
+  var no = function () { note.textContent = 'The browser did not give a location. Allow location access, or copy the coordinates from Google Maps.'; };
+  if (!navigator.geolocation) return no();
+  note.textContent = 'Finding your location...';
+  navigator.geolocation.getCurrentPosition(function (p) {
+    done(p.coords.latitude.toFixed(6), p.coords.longitude.toFixed(6));
+    note.textContent = 'Accurate to about ' + Math.round(p.coords.accuracy) + ' metres. Check it on Google Maps before saving.';
+  }, no, { enableHighAccuracy: true, timeout: 15000 });
 }
 function empLocRow(l) {
   l = l || {};
@@ -1608,10 +1666,12 @@ function empForm(e) {
     '<div class="grid2">' + field('eEmail', 'Email (optional)', e.email, 'email') + comboField('eDept', 'Department', e.department, 'Search or type') + '</div>' +
     '<div class="grid2">' + selectField('eRole', 'Attendance role', e.role, ['Employee', 'Admin']) +
     selectField('eStatus', 'Login status (all systems)', e.status || 'ACTIVE', ['ACTIVE', 'INACTIVE', 'SUSPENDED']) + '</div>' +
-    '<div class="grid2">' + field('eSalary', 'Salary', e.salary) + field('eJoin', 'Joining date (yyyy-mm-dd)', e.joiningDate) + '</div>' +
-    field('eResign', 'Resignation date (yyyy-mm-dd)', e.resignationDate) +
+    '<div class="grid2">' + field('eSalary', 'Salary', e.salary) + dateField('eJoin', 'Joining date', e.joiningDate) + '</div>' +
+    dateField('eResign', 'Resignation date', e.resignationDate) +
     field('ePass', isNew ? 'Password' : (e.status ? 'New password (leave empty to keep)' : 'Password'), '', 'text', 'autocomplete="off"', isNew ? 'Leave empty for an existing user. A new one needs at least 8 characters, with letters and numbers.' : 'At least 8 characters, with letters and numbers.') +
-    '<div class="field"><label>Punch locations</label><div id="empLocs"></div><button type="button" class="btn btn-ghost btn-sm" id="addLocBtn"><i class="fa-solid fa-plus"></i> Add location</button></div>',
+    '<div class="field"><label>Punch locations</label><div id="empLocs"></div><button type="button" class="btn btn-ghost btn-sm" id="addLocBtn"><i class="fa-solid fa-plus"></i> Add location</button> ' +
+    '<button type="button" class="btn btn-ghost btn-sm" id="liveLocBtn"><i class="fa-solid fa-location-crosshairs"></i> Use my current location</button>' +
+    '<p class="help" id="liveLocNote">A computer\'s location can be far off. Check it on Google Maps before saving.</p></div>',
     function () {
       var locs = Array.prototype.map.call(document.querySelectorAll('#empLocs .emp-loc'), function (r) {
         var o = {};
@@ -1626,6 +1686,17 @@ function empForm(e) {
     }, isNew ? 'Add employee' : 'Save changes');
   if (e.locations.length) e.locations.forEach(empLocRow); else empLocRow();
   $('addLocBtn').addEventListener('click', function () { empLocRow(); });
+  $('liveLocBtn').addEventListener('click', function () {
+    fetchHere($('liveLocNote'), function (lat, lon) {
+      var box = function (row, k) { return row.querySelector('[data-k="' + k + '"]'); };
+      var rows = Array.prototype.slice.call(document.querySelectorAll('#empLocs .emp-loc'));
+      var row = rows.filter(function (r) { return !box(r, 'lat').value.trim() && !box(r, 'lon').value.trim(); })[0];
+      if (!row) { empLocRow(); row = $('empLocs').lastElementChild; }
+      box(row, 'lat').value = lat;
+      box(row, 'lon').value = lon;
+      if (!box(row, 'name').value.trim()) box(row, 'name').value = 'Office';
+    });
+  });
   var depts = distinct((S.admin && S.admin.users) || [], 'DEPARTMENT').concat((S.emps || []).map(function (x) { return x.department; }))
     .filter(function (d, i, all) { return d && all.indexOf(d) === i; }).sort();
   comboBind('eDept', depts.map(function (d) { return { v: d, t: d }; }));
@@ -1687,7 +1758,7 @@ function renderDoers() {
   $('doerTable').innerHTML = h;
 }
 function loadDoers() {
-  $('doerTable').innerHTML = '<tr><td>Loading doers...</td></tr>';
+  $('doerTable').innerHTML = skelRows(7);
   call('doer_list', S.token).then(function (res) { S.doers = res.doers; renderDoers(); }).catch(function (err) {
     $('doerTable').innerHTML = '<tr><td>Could not load the doers.</td></tr>'; fail(err);
   });
@@ -2099,7 +2170,7 @@ $('saveFeatBtn').addEventListener('click', function () {
 
 /* ── Logs ── */
 $('logLoad').addEventListener('click', function () {
-  $('logTable').innerHTML = '<tr><td colspan="6"><i class="fa-solid fa-circle-notch spin"></i> Loading</td></tr>';
+  $('logTable').innerHTML = skelRows(6);
   call('admin_getLogs', S.token, { q: val('logQ'), systemId: $('logSys').value, result: $('logRes').value, limit: 300 }).then(function (res) {
     var h = '<tr><th>Time</th><th>User</th><th>System</th><th>Action</th><th>Detail</th><th>Result</th></tr>';
     if (!res.rows.length) h += '<tr><td colspan="6">No log entries match these filters.</td></tr>';
