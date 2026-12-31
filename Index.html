@@ -135,6 +135,15 @@
   .field input[readonly]{background-color:var(--paper);color:var(--ink-2)}
   .field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus,.toolbar select:focus,td input:focus,td select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(75,63,168,.12)}
   .field .help{font-size:12px;color:var(--ink-3);margin-top:5px}
+  /* searchable dropdown: an input you can type in, with a list under it */
+  .field .combo{position:relative}
+  .field .combo input{padding-right:42px}
+  .combo-btn{position:absolute;right:4px;top:4px;height:36px;width:34px;border:0;background:none;color:var(--ink-3);cursor:pointer}
+  .combo-list{margin-top:4px;max-height:208px;overflow-y:auto;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+  .combo-item{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 14px;cursor:pointer;font:inherit}
+  .combo-item small{display:block;color:var(--ink-3);font-size:12px}
+  .combo-item:hover,.combo-item.on{background:var(--paper)}
+  .combo-none{padding:10px 14px;color:var(--ink-3);font-size:13px}
   .check{display:flex;align-items:flex-start;gap:10px;font-weight:600;font-size:14px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;margin-bottom:4px}
   .check:hover{border-color:var(--ink-3)}
   .check input{width:18px;height:18px;margin-top:1px;accent-color:var(--primary);flex-shrink:0}
@@ -1462,6 +1471,49 @@ function field(id, label, value, type, extra, help) {
   return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(value) + '" ' + (extra || '') + '>' +
     (help ? '<div class="help">' + help + '</div>' : '') + '</div>';
 }
+/* options: [{v:'value written in the box', t:'title', s:'second line'}]. Typing filters; any other text may still be typed. */
+function comboField(id, label, value, placeholder, help) {
+  return '<div class="field"><label for="' + id + '">' + label + '</label><div class="combo">' +
+    '<input id="' + id + '" type="text" autocomplete="off" role="combobox" aria-expanded="false" value="' + esc(value) + '" placeholder="' + esc(placeholder) + '">' +
+    '<button type="button" class="combo-btn" tabindex="-1" aria-label="Show list"><i class="fa-solid fa-chevron-down"></i></button></div>' +
+    '<div class="combo-list hidden" id="' + id + 'List"></div>' + (help ? '<div class="help">' + help + '</div>' : '') + '</div>';
+}
+function comboBind(id, options, onPick) {
+  var input = $(id), list = $(id + 'List'), shown = [], at = -1;
+  function close() { list.classList.add('hidden'); input.setAttribute('aria-expanded', 'false'); at = -1; }
+  function open(all) {
+    var q = all ? '' : input.value.trim().toLowerCase();
+    shown = options.filter(function (o) { return (o.v + ' ' + o.t + ' ' + (o.s || '')).toLowerCase().indexOf(q) > -1; });
+    at = -1;
+    list.innerHTML = shown.length ? shown.map(function (o, i) {
+      return '<button type="button" class="combo-item" data-i="' + i + '">' + esc(o.t) + (o.s ? '<small>' + esc(o.s) + '</small>' : '') + '</button>';
+    }).join('') : '<div class="combo-none">No match. You can type a new one.</div>';
+    list.classList.remove('hidden'); input.setAttribute('aria-expanded', 'true');
+  }
+  function pick(o) { input.value = o.v; close(); if (onPick) onPick(o); }
+  input.addEventListener('focus', function () { open(true); });
+  input.addEventListener('click', function () { if (list.classList.contains('hidden')) open(true); });
+  input.addEventListener('input', function () { open(false); });
+  input.addEventListener('blur', close);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !list.classList.contains('hidden')) { e.stopPropagation(); return close(); }
+    if (e.key === 'Enter' && at > -1) { e.preventDefault(); return pick(shown[at]); }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    if (list.classList.contains('hidden')) open(true);
+    var items = list.querySelectorAll('.combo-item');
+    if (!items.length) return;
+    at = (at + (e.key === 'ArrowDown' ? 1 : items.length - 1) + items.length) % items.length;
+    items.forEach(function (b, i) { b.classList.toggle('on', i === at); });
+    items[at].scrollIntoView({ block: 'nearest' });
+  });
+  list.addEventListener('mousedown', function (e) { e.preventDefault(); });   // keep the focus in the box while clicking
+  list.addEventListener('click', function (e) { var b = e.target.closest('.combo-item'); if (b) pick(shown[Number(b.dataset.i)]); });
+  input.parentNode.querySelector('.combo-btn').addEventListener('mousedown', function (e) {
+    e.preventDefault();
+    if (list.classList.contains('hidden')) { input.focus(); open(true); } else close();
+  });
+}
 function selectField(id, label, value, options) {
   return '<div class="field"><label for="' + id + '">' + label + '</label>' + selectHtml(id, value, options) + '</div>';
 }
@@ -1529,17 +1581,36 @@ function empLocRow(l) {
   d.querySelector('button').addEventListener('click', function () { d.remove(); });
   $('empLocs').appendChild(d);
 }
+/** Control Center users who have no Attendance employee record yet. */
+function usersWithoutEmployee() {
+  var low = function (v) { return String(v || '').trim().toLowerCase(); };
+  return ((S.admin && S.admin.users) || []).filter(function (u) {
+    return !(S.emps || []).some(function (e) {
+      return low(e.employeeId) === low(u.USERNAME) || low(e.employeeId) === low(u.USER_ID) || (low(u.EMAIL) && low(e.email) === low(u.EMAIL));
+    });
+  });
+}
+/** Fills the form from an existing user, so their name, email, status and role are not overwritten by mistake. */
+function fillEmployeeFrom(u) {
+  $('eName').value = u.FULL_NAME || u.USERNAME;
+  $('eEmail').value = u.EMAIL || '';
+  $('eDept').value = u.DEPARTMENT || '';
+  $('eStatus').value = String(u.STATUS || 'ACTIVE').toUpperCase();
+  var admin = (S.admin.access || []).some(function (a) { return a.USER_ID === u.USER_ID && a.ROLE_ID === 'ATTENDANCE_ADMIN'; });
+  $('eRole').value = admin ? 'Admin' : 'Employee';
+}
 function empForm(e) {
   var isNew = !e;
   e = e || { role: 'Employee', status: 'ACTIVE', locations: [] };
   openModal(isNew ? 'Add employee' : 'Edit employee ' + e.employeeId,
-    '<div class="grid2">' + field('eId', 'Employee ID', e.employeeId, 'text', isNew ? 'autocomplete="off"' : 'readonly') + field('eName', 'Name', e.name) + '</div>' +
-    '<div class="grid2">' + field('eEmail', 'Email (optional)', e.email, 'email') + field('eDept', 'Department', e.department) + '</div>' +
+    (isNew ? comboField('eId', 'Employee ID', '', 'Search a user, or type a new ID', 'Pick an existing user to fill in their details, or type a new Employee ID.') + field('eName', 'Name', e.name)
+      : '<div class="grid2">' + field('eId', 'Employee ID', e.employeeId, 'text', 'readonly') + field('eName', 'Name', e.name) + '</div>') +
+    '<div class="grid2">' + field('eEmail', 'Email (optional)', e.email, 'email') + comboField('eDept', 'Department', e.department, 'Search or type') + '</div>' +
     '<div class="grid2">' + selectField('eRole', 'Attendance role', e.role, ['Employee', 'Admin']) +
     selectField('eStatus', 'Login status (all systems)', e.status || 'ACTIVE', ['ACTIVE', 'INACTIVE', 'SUSPENDED']) + '</div>' +
     '<div class="grid2">' + field('eSalary', 'Salary', e.salary) + field('eJoin', 'Joining date (yyyy-mm-dd)', e.joiningDate) + '</div>' +
     field('eResign', 'Resignation date (yyyy-mm-dd)', e.resignationDate) +
-    field('ePass', e.status ? 'New password (leave empty to keep)' : 'Password', '', 'text', 'autocomplete="off"', 'At least 8 characters, with letters and numbers.') +
+    field('ePass', isNew ? 'Password' : (e.status ? 'New password (leave empty to keep)' : 'Password'), '', 'text', 'autocomplete="off"', isNew ? 'Leave empty for an existing user. A new one needs at least 8 characters, with letters and numbers.' : 'At least 8 characters, with letters and numbers.') +
     '<div class="field"><label>Punch locations</label><div id="empLocs"></div><button type="button" class="btn btn-ghost btn-sm" id="addLocBtn"><i class="fa-solid fa-plus"></i> Add location</button></div>',
     function () {
       var locs = Array.prototype.map.call(document.querySelectorAll('#empLocs .emp-loc'), function (r) {
@@ -1555,6 +1626,12 @@ function empForm(e) {
     }, isNew ? 'Add employee' : 'Save changes');
   if (e.locations.length) e.locations.forEach(empLocRow); else empLocRow();
   $('addLocBtn').addEventListener('click', function () { empLocRow(); });
+  var depts = distinct((S.admin && S.admin.users) || [], 'DEPARTMENT').concat((S.emps || []).map(function (x) { return x.department; }))
+    .filter(function (d, i, all) { return d && all.indexOf(d) === i; }).sort();
+  comboBind('eDept', depts.map(function (d) { return { v: d, t: d }; }));
+  if (isNew) comboBind('eId', usersWithoutEmployee().map(function (u) {
+    return { v: u.USERNAME, t: u.FULL_NAME || u.USERNAME, s: u.USERNAME + (u.EMAIL ? ' · ' + u.EMAIL : ''), user: u };
+  }), function (o) { fillEmployeeFrom(o.user); });
 }
 $('addEmpBtn').addEventListener('click', function () { empForm(null); });
 $('locAllBtn').addEventListener('click', function () {
