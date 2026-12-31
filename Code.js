@@ -422,6 +422,13 @@ function adminData_(me) {
 }
 function admin_getAll(token) { return { ok: true, data: adminData_(admGuard_(token)) }; }
 
+/** Delegation and Checklist tasks are linked to people by full name, so two users cannot share one. */
+function assertUniqueName_(name, ownRow) {
+  if (read_('USERS').some(x => s_(x.USER_ID) && x._row !== ownRow && lc_(x.FULL_NAME) === lc_(name))) {
+    throw new Error('Another user is already called "' + name + '". Add a surname or initial.');
+  }
+}
+
 function assertSuperAdminLeft_(users) {
   if (!users.some(u => isTrue_(u.IS_SUPER_ADMIN) && up_(u.STATUS) === 'ACTIVE')) throw new Error('At least one ACTIVE Super Admin must remain.');
 }
@@ -443,6 +450,7 @@ function admin_saveUser(token, u) {
     const others = users.filter(x => !old || x._row !== old._row);
     if (others.some(x => lc_(x.USERNAME) === username)) throw new Error('Username "' + username + '" is already taken.');
     if (email && others.some(x => lc_(x.EMAIL) === email)) throw new Error('Email is already used by another user.');
+    if (!old || lc_(old.FULL_NAME) !== lc_(name)) assertUniqueName_(name, old ? old._row : null);
     if (old && s_(old.USER_ID) === s_(me.USER_ID) && status !== 'ACTIVE') throw new Error('You cannot deactivate your own account.');
 
     const rec = {

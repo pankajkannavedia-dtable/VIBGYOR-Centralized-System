@@ -134,6 +134,8 @@ function emp_save(token, d) {
     if (email && read_('USERS').some(x => lc_(x.EMAIL) === email && (!u || x._row !== u._row))) throw new Error('Email is already used by another user.');
     if (u && s_(u.USER_ID) === s_(me.USER_ID) && status !== 'ACTIVE') throw new Error('You cannot deactivate your own account.');
 
+    if (!u || lc_(u.FULL_NAME) !== lc_(name)) assertUniqueName_(name, u ? u._row : null);
+
     // salary and dates: only written when they were changed in the form
     const extra = {};
     const old0 = rowIdx > 0 ? e.data[rowIdx] : null;
